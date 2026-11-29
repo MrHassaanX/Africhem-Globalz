@@ -68,7 +68,8 @@
 .globe-input:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
 .globe-fallback { position: absolute; width: min(75%, 520px); aspect-ratio: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 31% 24%, rgba(171,224,236,.18), transparent 29%), radial-gradient(circle at 60% 65%, #1c5b79, #0a304b 65%, #061728); }
 .globe-labels { position: absolute; inset: 0; pointer-events: none; }
-.globe-label { position: absolute; visibility: hidden; white-space: nowrap; background: #10283a; color: #eef4f3; border: 1px solid #b8d3de; border-radius: 3px; padding: 3px 6px; font: 600 clamp(14px, 1.1vw, 16px)/1.35 var(--font-display), sans-serif; }
+.globe-label { position: absolute; display: inline-flex; align-items: center; gap: 6px; opacity: 0; white-space: nowrap; background: #10283a; color: #eef4f3; border: 1px solid #b8d3de; border-radius: 3px; padding: 3px 6px; font: 600 clamp(14px, 1.1vw, 16px)/1.35 var(--font-display), sans-serif; transition: opacity .18s ease, transform .12s linear; }
+.globe-label img { display: block; flex: none; width: 18px; height: 14px; object-fit: cover; }
 .globe-label::before { content: ""; position: absolute; left: var(--leader-start); top: 50%; width: var(--leader-length); height: 1px; background: #eef4f3; transform-origin: left center; transform: rotate(var(--leader-angle)); }
 
 .reach-markets { background: var(--surface-cool); }
@@ -189,6 +190,7 @@
   .reach-country-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .globe-atmosphere { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .globe-label { transition: none; } }
 .reach-page {
   --reach-scene-bg: radial-gradient(ellipse 70% 90% at 68% 48%, #e0e9e9 0%, #eee9df 61%, #f1ebe1 100%);
   --reach-text: #10283a;

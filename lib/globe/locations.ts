@@ -14,9 +14,20 @@ const coordinates: Record<Country, Coordinate> = {
   "United Kingdom": [-2.5, 54.5],
 };
 
+const flags: Record<Country, string> = {
+  India: "in",
+  Kuwait: "kw",
+  UAE: "ae",
+  Egypt: "eg",
+  Uganda: "ug",
+  Kenya: "ke",
+  "United Kingdom": "gb",
+};
+
 export const networkLocations = [clientContent.network.primaryCountry, ...clientContent.network.countries].map((name) => ({
   name,
   coordinate: coordinates[name],
+  flag: flags[name],
   primary: name === clientContent.network.primaryCountry,
 }));
 
