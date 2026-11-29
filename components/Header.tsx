@@ -29,7 +29,7 @@ export function Header() {
   function toggleTheme() {
     const theme = dark ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("africhem-theme", theme); } catch { /* Temporary choice still works. */ }
+    try { if (localStorage.getItem("africhem-consent-v1") === "accepted") localStorage.setItem("africhem-theme", theme); } catch { /* Temporary choice still works. */ }
     window.dispatchEvent(new Event("africhem-theme"));
   }
   useEffect(() => {

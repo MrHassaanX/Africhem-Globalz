@@ -70,7 +70,7 @@
   margin: 0;
   padding: clamp(20px, 3vw, 40px);
   list-style: none;
-  background: #fff;
+  background: transparent;
 }
 
 .logoList li {

@@ -1,11 +1,12 @@
 import Image from "next/image";
 // CSS owns the deadline, so a failed hydration cannot leave a blocking intro.
 export const introScript = `try {
-  var theme = localStorage.getItem("africhem-theme");
+  var consent = localStorage.getItem("africhem-consent-v1") === "accepted";
+  var theme = consent ? localStorage.getItem("africhem-theme") : null;
   document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
 } catch {}
 try {
-  if (!sessionStorage.getItem("africhem-intro-v1") && !matchMedia("(prefers-reduced-motion: reduce)").matches && !["/privacy", "/terms"].includes(location.pathname)) {
+  if (consent && !sessionStorage.getItem("africhem-intro-v1") && !matchMedia("(prefers-reduced-motion: reduce)").matches && !["/privacy", "/terms"].includes(location.pathname)) {
     sessionStorage.setItem("africhem-intro-v1", "1");
     document.documentElement.dataset.intro = "show";
     setTimeout(function(){ delete document.documentElement.dataset.intro; }, 2800);

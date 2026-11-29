@@ -216,7 +216,7 @@ export function QuoteForm({ enabled, initialCategory, initialProduct, initialDes
           </label>
           {notice && <p className="quote-notice" role="alert">{notice}</p>}
           <button className="quote-button" type="submit" disabled={!enabled || status === "sending"}>
-            {status === "sending" ? "Sending…" : "Request My Quote"}<span aria-hidden="true">→</span>
+            {status === "sending" ? "Sending…" : enabled ? "Request My Quote" : "Online Quote Unavailable"}<span aria-hidden="true">→</span>
           </button>
           <p className="quote-privacy">Your details are used only to reply to your enquiry. <Link href="/privacy">Privacy information</Link></p>
         </form>

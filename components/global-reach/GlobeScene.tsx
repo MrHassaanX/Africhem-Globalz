@@ -15,7 +15,14 @@ function overlaps(a: LabelPosition, b: LabelPosition) {
     && a.y < b.y + b.height + 3 && a.y + a.height + 3 > b.y;
 }
 
-type RotationControl = { yaw: number; velocity: number; dragging: boolean; resumeAt: number; autoBlend: number };
+type RotationControl = { orientation: THREE.Quaternion; velocity: THREE.Vector2; dragging: boolean; resumeAt: number; autoBlend: number };
+const verticalAxis = new THREE.Vector3(0, 1, 0);
+const horizontalAxis = new THREE.Vector3(1, 0, 0);
+function rotate(control: RotationControl, dx: number, dy: number) {
+  const turn = new THREE.Quaternion().setFromAxisAngle(verticalAxis, dx);
+  const tilt = new THREE.Quaternion().setFromAxisAngle(horizontalAxis, dy);
+  control.orientation.premultiply(turn).premultiply(tilt).normalize();
+}
 const revolutionSeconds = 42;
 
 function onSphere([longitude, latitude]: Coordinate, radius: number) {
@@ -42,6 +49,7 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
   const projected = useMemo(() => new THREE.Vector3(), []);
   const markers = useMemo(() => networkLocations.map(() => ({ x: 0, y: 0, visible: false })), []);
   const occupied = useRef<LabelPosition[]>([]);
+  const lastPlacement = useRef<number[]>([]);
   const firstFrame = useRef<string | null>(null);
   const elapsed = useRef(0);
   const routeMaterials = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
@@ -72,24 +80,24 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
     if (active && !reducedMotion) {
       elapsed.current += step;
       if (!rotation.dragging) {
-        rotation.yaw += rotation.velocity * step;
-        rotation.velocity *= Math.exp(-step * 4.5);
-        if (Math.abs(rotation.velocity) < .001) rotation.velocity = 0;
+        rotate(rotation, rotation.velocity.x * step, rotation.velocity.y * step);
+        rotation.velocity.multiplyScalar(Math.exp(-step * 4.5));
+        if (rotation.velocity.length() < .001) rotation.velocity.set(0, 0);
         if (performance.now() >= rotation.resumeAt) {
           rotation.autoBlend = Math.min(1, rotation.autoBlend + step / .8);
-          rotation.yaw += step * 2 * Math.PI / revolutionSeconds * rotation.autoBlend;
+          rotate(rotation, step * 2 * Math.PI / revolutionSeconds * rotation.autoBlend, 0);
         }
       }
     }
     const time = elapsed.current;
-    group.rotation.y = rotation.yaw;
-    group.rotation.x = -.07;
+    group.quaternion.copy(rotation.orientation);
     group.updateMatrixWorld();
     points.forEach((point, index) => {
       projected.copy(point).applyMatrix4(group.matrixWorld);
       // The point normal faces the camera when P · (camera - P) is positive.
       const marker = markers[index];
-      marker.visible = projected.dot(camera.position) > point.lengthSq() + 1;
+      // Test against the Earth surface, rather than the marker radius.
+      marker.visible = projected.dot(camera.position) > 1.5 * 1.565 + .08;
       projected.project(camera);
       marker.x = (1 + projected.x) * size.width / 2;
       marker.y = (1 - projected.y) * size.height / 2;
@@ -109,8 +117,10 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
 
       // Try either side of the marker before shifting vertically. Each label
       // keeps a leader to its own marker, including in the crowded Gulf region.
-      for (const dy of labelOffsets) {
-        for (const direction of [1, -1]) {
+      const choices = labelOffsets.flatMap((dy) => [1, -1].map((direction) => ({ dy, direction })));
+      const previous = lastPlacement.current[index];
+      if (previous !== undefined) choices.unshift(...choices.splice(previous, 1));
+      for (const { dy, direction } of choices) {
           const dx = direction * (dy === 0 ? 10 : 16);
           const candidate = { x: x + dx - (direction < 0 ? width : 0), y: y + dy - height / 2, width, height };
           if (candidate.x < 4 || candidate.x + width > size.width - 4
@@ -119,6 +129,7 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
             || markers.some((other, otherIndex) => otherIndex !== index && other.visible
               && overlaps(candidate, { x: other.x - 3, y: other.y - 3, width: 6, height: 6 }))) continue;
 
+          lastPlacement.current[index] = labelOffsets.indexOf(dy) * 2 + (direction === 1 ? 0 : 1);
           placed.push(candidate);
           label.style.transform = "translate3d(" + candidate.x + "px," + candidate.y + "px,0)";
           label.style.setProperty("--leader-start", direction > 0 ? "0%" : "100%");
@@ -126,7 +137,6 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
           label.style.setProperty("--leader-angle", Math.atan2(-dy, -dx) + "rad");
           label.style.visibility = "visible";
           return;
-        }
       }
       label.style.visibility = "hidden";
     });
@@ -140,7 +150,7 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
     });
   });
 
-  return <group ref={globe} rotation={[-.07, -1, 0]}>
+  return <group ref={globe}>
     <mesh onAfterRender={() => {
       const renderedTheme = dark ? "dark" : "light";
       if (firstFrame.current === renderedTheme) return;
@@ -190,9 +200,9 @@ function InvalidateBridge({ register }: { register: (invalidate: () => void) => 
 }
 
 export default function GlobeScene(props: Props) {
-  const control = useRef<RotationControl>({ yaw: -1, velocity: 0, dragging: false, resumeAt: 0, autoBlend: 1 });
+  const control = useRef<RotationControl>({ orientation: new THREE.Quaternion().setFromEuler(new THREE.Euler(-.07, -1, 0)), velocity: new THREE.Vector2(), dragging: false, resumeAt: 0, autoBlend: 1 });
   const labels = useRef<Array<HTMLDivElement | null>>([]);
-  const pointer = useRef<{ id: number; x: number; y: number; time: number; horizontal: boolean } | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number; time: number; rotating: boolean; startX: number; startY: number } | null>(null);
   const invalidate = useRef<() => void>(() => {});
   const [dragging, setDragging] = useState(false);
   const [mobile, setMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
@@ -222,10 +232,10 @@ export default function GlobeScene(props: Props) {
   }, []);
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, horizontal: false };
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, rotating: false, startX: event.clientX, startY: event.clientY };
     control.current.resumeAt = performance.now() + 1500;
     control.current.autoBlend = 0;
-    control.current.velocity = 0;
+    control.current.velocity.set(0, 0);
     invalidate.current();
   }
   function pointerMove(event: PointerEvent<HTMLDivElement>) {
@@ -233,9 +243,11 @@ export default function GlobeScene(props: Props) {
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
     const dy = event.clientY - gesture.y;
-    if (!gesture.horizontal) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      gesture.horizontal = true;
+    if (!gesture.rotating) {
+      if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 8) return;
+      // Let a vertical touch gesture keep the browser's natural page scroll.
+      if (event.pointerType === "touch" && Math.abs(event.clientY - gesture.startY) > Math.abs(event.clientX - gesture.startX) * 1.25) { pointer.current = null; return; }
+      gesture.rotating = true;
       props.onSelectionChange(null);
       control.current.dragging = true;
       setDragging(true);
@@ -243,9 +255,10 @@ export default function GlobeScene(props: Props) {
     }
     event.preventDefault();
     const elapsedMs = Math.max(8, event.timeStamp - gesture.time);
-    const change = dx * .005;
-    control.current.yaw += change;
-    control.current.velocity = Math.max(-1.4, Math.min(1.4, change / elapsedMs * 1000));
+    const turnX = dx * .005;
+    const turnY = dy * .005;
+    rotate(control.current, turnX, turnY);
+    control.current.velocity.set(THREE.MathUtils.clamp(turnX / elapsedMs * 1000, -1.4, 1.4), THREE.MathUtils.clamp(turnY / elapsedMs * 1000, -1.4, 1.4));
     invalidate.current();
     gesture.x = event.clientX;
     gesture.y = event.clientY;
@@ -257,22 +270,22 @@ export default function GlobeScene(props: Props) {
     pointer.current = null;
     control.current.dragging = false;
     control.current.resumeAt = performance.now() + 1500;
-    if (props.reducedMotion) control.current.velocity = 0;
+    if (props.reducedMotion) control.current.velocity.set(0, 0);
     invalidate.current();
     setDragging(false);
   }
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
-    control.current.yaw += event.key === "ArrowRight" ? .18 : -.18;
-    control.current.velocity = 0;
+    rotate(control.current, event.key === "ArrowRight" ? .18 : event.key === "ArrowLeft" ? -.18 : 0, event.key === "ArrowDown" ? .18 : event.key === "ArrowUp" ? -.18 : 0);
+    control.current.velocity.set(0, 0);
     control.current.autoBlend = 0;
     control.current.resumeAt = performance.now() + 1500;
     props.onSelectionChange(null);
     invalidate.current();
   }
   return <div className="globe-input" data-dragging={dragging} role="group" tabIndex={0}
-    aria-label="Interactive globe. Drag left or right, or use arrow keys to rotate."
+    aria-label="Interactive globe. Drag in any direction, or use arrow keys to rotate."
     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onKeyDown={onKeyDown}>
   <Canvas className="globe-canvas" style={{ touchAction: "pan-y pinch-zoom" }} dpr={mobile ? [1, 1.2] : [1, 1.5]}
     frameloop={!props.active || props.reducedMotion ? "demand" : "always"}
