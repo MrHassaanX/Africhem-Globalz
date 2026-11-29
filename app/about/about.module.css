@@ -73,6 +73,10 @@
   gap: 8px;
 }
 
+.certification { margin: 0; padding: 0 clamp(16px, 2vw, 26px) 20px; }
+.certification img { display: block; width: min(100%, 480px); height: auto; }
+.certification figcaption { margin-top: 8px; color: #d2e0e5; font-size: .875rem; }
+
 .page svg:global(.home-icon) {
   width: 24px;
   height: 24px;

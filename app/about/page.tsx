@@ -54,6 +54,10 @@ export default function AboutPage() {
               <li key={text}><HomeIcon name={icon} />{text}</li>
             ))}
           </ul>
+          <figure className={styles.certification}>
+            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" width={1280} height={487} sizes="(max-width: 799px) 90vw, 480px" />
+            <figcaption>ISO 9001:2015 certification</figcaption>
+          </figure>
         </div>
       </header>
 
