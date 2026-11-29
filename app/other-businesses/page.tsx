@@ -4,6 +4,7 @@ import Link from "next/link";
 import { QuoteLink } from "@/components/QuoteLink";
 import { otherBusinesses } from "@/lib/businesses";
 import { partnerLogos } from "@/lib/partners";
+import { PartnerVideo } from "@/components/partners/PartnerVideo";
 import styles from "./businesses.module.css";
 
 export const metadata: Metadata = {
@@ -70,6 +71,7 @@ export default function OtherBusinessesPage() {
             </li>
           ))}
         </ul>
+        <PartnerVideo className={styles.partnerVideo} />
       </section>
 
       <section className={`revision-section wrap surface-band surface-band--cool ${styles.network}`}>
