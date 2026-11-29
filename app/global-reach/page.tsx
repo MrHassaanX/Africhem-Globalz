@@ -42,7 +42,7 @@ export default function GlobalReachPage() {
             <p>{clientContent.network.overview}</p>
           </header>
           <ul className="reach-country-list">
-            {networkLocations.map(({ name, primary }) => {
+            {[...networkLocations].sort((a, b) => Number(b.primary) - Number(a.primary) || a.name.localeCompare(b.name)).map(({ name, primary }) => {
               const [flag, description] = markets[name];
               return (
                 <li key={name} data-primary={primary || undefined}>
