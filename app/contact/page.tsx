@@ -3,7 +3,6 @@ import { ContactIcon } from "@/components/SocialLinks";
 import { QuoteForm } from "@/components/quote/QuoteForm";
 import { phoneLink, socialLinks } from "@/lib/socials";
 import { company } from "@/lib/site";
-import { quoteTransportReady } from "@/lib/quote";
 import { companyIdentity } from "@/lib/verified-content";
 import styles from "./contact.module.css";
 
@@ -42,7 +41,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Cont
         </div>
         <QuoteForm
           key={JSON.stringify([category, product, destination])}
-          enabled={quoteTransportReady()}
+          enabled={false}
           initialCategory={category}
           initialProduct={product}
           initialDestination={destination}

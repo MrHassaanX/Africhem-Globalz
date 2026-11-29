@@ -2,7 +2,10 @@
 
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
+import { ContactIcon } from "@/components/SocialLinks";
 import { chemicalProducts } from "@/lib/chemical-catalogue";
+import { socialLinks } from "@/lib/socials";
+import { company } from "@/lib/site";
 import { blankQuote, getQuoteProfile, quoteBusinessCategories, quoteCategories, quoteProductCategories, quoteUnits, validateQuote, type QuoteErrors, type QuoteFields } from "@/lib/quote";
 
 const autocomplete = {
@@ -148,9 +151,16 @@ export function QuoteForm({ enabled, initialCategory, initialProduct, initialDes
   return (
     <div className="quote-form-shell">
       {!enabled && (
-        <div className="quote-unavailable" role="status">
-          <strong>Online quotation submissions are not enabled in this preview.</strong>
-          <p>The sender and destination mailbox need verification. Please use email, phone or WhatsApp below for a live enquiry.</p>
+        <div className="quote-unavailable" id={`${id}-availability`} role="status">
+          <strong>Quote form temporarily unavailable</strong>
+          <p>Please reach out to our team by email or WhatsApp:</p>
+          <div className="quote-direct-links">
+            {socialLinks.map(link => <a key={link.icon} href={link.href} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}>
+              <ContactIcon name={link.icon} />
+              <span><b>{link.icon === "email" ? "Email us" : "WhatsApp us"}</b><small>{link.icon === "email" ? company.email : company.phone}</small></span>
+              <span aria-hidden="true">↗</span>
+            </a>)}
+          </div>
         </div>
       )}
       {status === "sent" ? (
@@ -215,10 +225,10 @@ export function QuoteForm({ enabled, initialCategory, initialProduct, initialDes
             Website<input name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={event => change("website", event.target.value)} />
           </label>
           {notice && <p className="quote-notice" role="alert">{notice}</p>}
-          <button className="quote-button" type="submit" disabled={!enabled || status === "sending"}>
-            {status === "sending" ? "Sending…" : enabled ? "Request My Quote" : "Online Quote Unavailable"}<span aria-hidden="true">→</span>
+          <button className="quote-button" type={enabled ? "submit" : "button"} disabled={status === "sending"} aria-describedby={!enabled ? `${id}-availability` : undefined}>
+            {status === "sending" ? "Sending…" : "Request My Quote"}<span aria-hidden="true">→</span>
           </button>
-          <p className="quote-privacy">Your details are used only to reply to your enquiry. <Link href="/privacy">Privacy information</Link></p>
+          {enabled && <p className="quote-privacy">Your details are used only to reply to your enquiry. <Link href="/privacy">Privacy information</Link></p>}
         </form>
       )}
     </div>
