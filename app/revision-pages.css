@@ -1,5 +1,6 @@
 .revision-page { overflow: clip; background: var(--surface-page); color: var(--ink); }
 .legal-page .legal-date{font-size:14px!important;margin:0!important}.legal-content{padding-block:clamp(32px,5vw,70px)}.legal-content section{max-width:800px;padding:0 0 25px;margin:0 0 25px;border-bottom:1px solid var(--line)}.legal-content h2{font-size:clamp(23px,3vw,31px);font-weight:650;margin:0 0 9px}.legal-content p{color:var(--muted);line-height:1.7;margin:0}.legal-content a{text-decoration:underline}
+.legal-toc{max-width:800px;display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:32px;font-size:14px;line-height:1.5}.legal-toc a{text-decoration:underline;text-underline-offset:3px}.legal-content section{scroll-margin-top:100px}
 .about-revision .revision-section-head, .other-businesses-revision .revision-section-head, .contact-revision .revision-section-head { display:block; text-align:left; }
 .about-revision .revision-section-head h2, .other-businesses-revision .revision-section-head h2, .contact-revision .revision-section-head h2 { margin-top:14px; text-align:left; }
 .revision-page .surface-band { position: relative; isolation: isolate; }
@@ -77,7 +78,8 @@
 .quote-field input:focus-visible, .quote-field select:focus-visible, .quote-field textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .quote-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .quote-form-shell .quote-button { margin-top: 24px; }
-.quote-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.quote-button:disabled { opacity: 1; background: #e4d7bb; border-color: #b7a987; color: #304555; cursor: not-allowed; transform: none; }
+.quote-button:disabled:hover { background: #e4d7bb; color: #304555; }
 .quote-unavailable { padding: 20px; margin-bottom: 24px; background: var(--surface); border-left: 4px solid var(--amber); font-size: 15px; line-height: 1.5; }
 .quote-unavailable p { margin: 8px 0 0; color: var(--muted); }
 .quote-notice { color: #aa3027; font-size: 15px; }
