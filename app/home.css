@@ -282,16 +282,14 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px 16px;
   padding: clamp(8px, 1.5vw, 20px);
-  background: white;
+  background: transparent;
 }
 
-.home-partner-logos a {
+.home-partner-logo {
   display: block;
   position: relative;
   height: clamp(62px, 7vw, 100px);
-  border-bottom: 2px solid transparent;
 }
-.home-partner-logos a:hover { border-color: #087d89; }
 
 .home-partner-logos img { object-fit: contain; padding: 4px 12px; }
 

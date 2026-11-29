@@ -5,7 +5,7 @@ import { ChemicalCarousel } from "@/components/categories/ChemicalCarousel";
 import { QuoteLink } from "@/components/QuoteLink";
 import { buyerSteps, proofPoints } from "@/lib/verified-content";
 import { otherBusinesses } from "@/lib/businesses";
-import { partnerLogos, partnersHref } from "@/lib/partners";
+import { partnerLogos } from "@/lib/partners";
 import { clientContent } from "@/lib/content/company";
 import { HomeIcon, type HomeIconName } from "./HomeIcon";
 import "@/app/home.css";
@@ -97,9 +97,9 @@ export function HomePage() {
           <ul className="home-partner-logos">
             {partnerLogos.map(partner => (
               <li key={partner.src}>
-                <Link href={partnersHref}>
+                <div className="home-partner-logo">
                   <Image src={partner.src} alt={partner.name} fill sizes="(max-width: 479px) 44vw, (max-width: 899px) 22vw, (max-width: 1440px) 23vw, 320px" />
-                </Link>
+                </div>
               </li>
             ))}
           </ul>
