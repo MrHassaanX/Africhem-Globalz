@@ -54,12 +54,22 @@ export default function AboutPage() {
               <li key={text}><HomeIcon name={icon} />{text}</li>
             ))}
           </ul>
-          <figure className={styles.certification}>
-            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" width={1280} height={487} sizes="(max-width: 799px) 90vw, 480px" />
-            <figcaption>ISO 9001:2015 certification</figcaption>
-          </figure>
         </div>
       </header>
+
+      <section className={`wrap ${styles.certification}`} aria-labelledby="about-certification">
+        <div className={styles.certificationCopy}>
+          <p className="revision-kicker">Certified quality</p>
+          <h2 id="about-certification">ISO 9001:2015 certified</h2>
+          <p>Our quality management certification reflects the standards behind our work.</p>
+        </div>
+        <figure className={styles.certificationMedia}>
+          <div className={styles.certificationImage}>
+            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" fill sizes="(max-width: 799px) 92vw, 540px" />
+          </div>
+          <figcaption>Quality management certification</figcaption>
+        </figure>
+      </section>
 
       <section className={`revision-section wrap surface-band surface-band--warm ${styles.story}`} aria-labelledby="about-story">
         <div className="revision-section-head">
