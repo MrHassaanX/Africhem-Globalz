@@ -29,6 +29,11 @@ export const networkLocations = [clientContent.network.primaryCountry, ...client
   coordinate: coordinates[name],
   flag: flags[name],
   primary: name === clientContent.network.primaryCountry,
+  relationship: name === clientContent.network.primaryCountry
+    ? "Primary base"
+    : clientContent.network.principalCountries.some((country) => country === name)
+      ? "Principals"
+      : "Business relationships",
 }));
 
 // A single connected, non-directional network motif. These arcs are not

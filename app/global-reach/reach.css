@@ -126,11 +126,11 @@
   object-fit: contain;
 }
 .reach-country-list li[data-primary="true"] img { width: 54px; height: 40px; }
-.reach-section h3 {
+.reach-section h3, .reach-country-list h4 {
   margin: 0 0 6px;
   font: 620 clamp(1.125rem, 1.6vw, 1.5rem)/1.18 var(--font-display), sans-serif;
 }
-.reach-country-list li[data-primary="true"] h3 { font-size: clamp(1.5rem, 2.5vw, 2.25rem); }
+.reach-country-list li[data-primary="true"] h4 { font-size: clamp(1.5rem, 2.5vw, 2.25rem); }
 .reach-country-list span { display: block; margin-bottom: 4px; color: var(--muted); font-size: .875rem; }
 .reach-destination, .reach-contact-layout {
   display: flex;
@@ -225,3 +225,13 @@
   [data-theme="dark"] .globe-preview { background-image: url('/globe/preview-390.webp'); }
 }
 @media (prefers-reduced-motion: reduce) { .globe-preview { transition: none; } }
+
+.reach-relationship-group + .reach-relationship-group { margin-top: clamp(28px, 4vw, 48px); }
+.reach-group-heading { margin-bottom: 16px; }
+.reach-group-heading p { margin-top: 6px; }
+.reach-country-list[data-relationship="Principals"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reach-country-list[data-relationship="Business relationships"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.globe-label small { display: block; font-size: 12px; line-height: 1.35; font-weight: 400; }
+@media (max-width: 559px) {
+  .reach-country-list[data-relationship] { grid-template-columns: minmax(0, 1fr); }
+}

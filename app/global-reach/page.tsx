@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 };
 
 const markets: Record<(typeof networkLocations)[number]["name"], [flag: string, description: string]> = {
-  India: ["in", "Primary operating base for sourcing, operations and client support."],
+  India: ["in", "Business relationships in India."],
   Kenya: ["ke", "East Africa business relationships, sourcing opportunities and trade connections."],
   Uganda: ["ug", "Agricultural sourcing opportunities and business development relationships."],
-  UAE: ["ae", "Commercial and supply-chain connections across a regional trade hub."],
-  Kuwait: ["kw", "Market development conversations and commercial opportunities in the Gulf."],
-  Egypt: ["eg", "Regional sourcing opportunities and business relationship development."],
+  UAE: ["ae", "Our principals are based in the UAE."],
+  Kuwait: ["kw", "Our principals are based in Kuwait."],
+  Egypt: ["eg", "Egypt is the primary base of Africhem Globalz."],
   "United Kingdom": ["gb", "Commercial discussions and market engagement across the UK and Europe."],
 };
 
@@ -28,7 +28,11 @@ const tradeSupport = [
   ["Export coordination", "We discuss documentation, logistics and delivery needs for each enquiry."],
 ] as const;
 
-const partnerTypes = ["Partner companies", "Distributors", "Logistics partners", "Industry associations"];
+const relationshipGroups = [
+  { relationship: "Primary base", title: "Primary base" },
+  { relationship: "Principals", title: "Our principals" },
+  { relationship: "Business relationships", title: "Wider business relationships" },
+] as const;
 
 export default function GlobalReachPage() {
   return (
@@ -38,24 +42,30 @@ export default function GlobalReachPage() {
       <section className="reach-markets" id="reach-partners" aria-labelledby="reach-partners-title">
         <div className="wrap reach-section">
           <header className="reach-section-heading">
-            <h2 id="reach-partners-title">Where we work</h2>
+            <h2 id="reach-partners-title">Our base, principals & relationships</h2>
             <p>{clientContent.network.overview}</p>
           </header>
-          <ul className="reach-country-list">
-            {[...networkLocations].sort((a, b) => Number(b.primary) - Number(a.primary) || a.name.localeCompare(b.name)).map(({ name, primary }) => {
-              const [flag, description] = markets[name];
-              return (
-                <li key={name} data-primary={primary || undefined}>
-                  <Image src={`/flags/${flag}.svg`} alt="" width={40} height={30} unoptimized />
-                  <div>
-                    {primary && <span>Our operating base</span>}
-                    <h3>{name}</h3>
-                    <p>{description}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {relationshipGroups.map(({ relationship, title }, index) => (
+            <section className="reach-relationship-group" key={relationship} aria-labelledby={`reach-group-${index}`}>
+              <div className="reach-group-heading">
+                <h3 id={`reach-group-${index}`}>{title}</h3>
+              </div>
+              <ul className="reach-country-list" data-relationship={relationship}>
+                {networkLocations.filter((location) => location.relationship === relationship).map(({ name, primary }) => {
+                  const [flag, description] = markets[name];
+                  return (
+                    <li key={name} data-primary={primary || undefined}>
+                      <Image src={`/flags/${flag}.svg`} alt="" width={40} height={30} unoptimized />
+                      <div>
+                        <h4>{name}</h4>
+                        <p>{description}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
           <div className="reach-destination">
             <p>Working with a destination outside these markets? Ask us what’s possible.</p>
             <QuoteLink label="Check My Destination" />
@@ -76,10 +86,6 @@ export default function GlobalReachPage() {
             </li>
           ))}
         </ul>
-        <div className="reach-partner-types">
-          <h3>Who’s in the network</h3>
-          <ul>{partnerTypes.map((type) => <li key={type}>{type}</li>)}</ul>
-        </div>
       </section>
 
       <section className="reach-contact" aria-labelledby="reach-contact-title">

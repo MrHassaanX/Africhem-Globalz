@@ -300,10 +300,10 @@ export default function GlobeScene(props: Props) {
     <Suspense fallback={null}><GlobeObject {...props} mobile={mobile} dark={dark} getControl={getControl} select={props.onSelectionChange} labels={labels} /></Suspense>
   </Canvas>
   <div className="globe-labels" aria-hidden="true">
-    {networkLocations.map(({ name, flag }, index) => (
+    {networkLocations.map(({ name, flag, relationship }, index) => (
       <div className="globe-label" key={name} ref={(label) => { labels.current[index] = label; }}>
         <Image src={`/flags/${flag}.svg`} alt="" width={18} height={14} unoptimized />
-        <span>{name}</span>
+        <span>{name}<small>{relationship}</small></span>
       </div>
     ))}
   </div>
