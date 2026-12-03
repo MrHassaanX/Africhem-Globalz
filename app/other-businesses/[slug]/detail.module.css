@@ -1,0 +1,18 @@
+.operation {
+  min-width: 0;
+  margin: 0;
+}
+
+.operation img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.operation figcaption {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}

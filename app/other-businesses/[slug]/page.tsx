@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { QuoteLink } from "@/components/QuoteLink";
 import { getBusiness } from "@/lib/businesses";
 import styles from "../businesses.module.css";
+import detailStyles from "./detail.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -31,9 +32,21 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
           </ul>
           <QuoteLink category={data.slug} />
         </div>
-        <div className={styles.detailArt}>
+        {data.slug === "freight-forwarding-and-logistics" ? (
+          <figure className={detailStyles.operation}>
+            <Image
+              src="/operations/nirva-tankers-quayside.webp"
+              alt="Nirva Energy-branded fuel tankers alongside vessels at a quayside"
+              width={1920}
+              height={1080}
+              sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px"
+              fetchPriority="high"
+            />
+            <figcaption>From the client-supplied Nirva Energy video. Shown for logistics context; the vehicles, vessels and site pictured are not Africhem-owned assets.</figcaption>
+          </figure>
+        ) : <div className={styles.detailArt}>
           <Image src={data.image} alt="" fill sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px" />
-        </div>
+        </div>}
       </header>
     </article>
   );
