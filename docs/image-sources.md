@@ -1,6 +1,6 @@
 # Photography sources
 
-These photographs are illustrative stock imagery. They do not depict Africhem Globalz facilities, farms, shipping routes, personnel, or confirmed Walkmate models. The source pages were checked on 16 October 2026 and each identified the photograph as free to use under the [Pexels License](https://www.pexels.com/license/), which permits website and commercial use and does not require attribution. Photographers are credited here for traceability. The downloaded images were resized to at most 1800px and encoded as local WebP; no remote image URLs are used at runtime.
+The stock photographs listed below are illustrative imagery. They do not depict Africhem Globalz facilities, farms, shipping routes, personnel, or confirmed Walkmate models. The source pages were checked on 16 October 2026 and each identified the photograph as free to use under the [Pexels License](https://www.pexels.com/license/), which permits website and commercial use and does not require attribution. Photographers are credited here for traceability. The downloaded images were resized to at most 1800px and encoded as local WebP; no remote image URLs are used at runtime.
 
 | Local asset | Subject and usage | Creator | Source |
 | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ These photographs are illustrative stock imagery. They do not depict Africhem Gl
 | `public/stock/pineapple-logistics.webp` | Pineapples in produce transport; Home category carousel and Uganda Agro-Exports category header. Photographed in Nigeria; it does not depict a Uganda or Africhem shipment. Pineapples are a confirmed Uganda category product. | Muktar Zubairu | [Pexels photo 37088334](https://www.pexels.com/photo/pineapples-being-transported-in-nigerian-truck-37088334/) |
 | `public/stock/pineapple-field.webp` | Pineapple growing in a field; Uganda Agro-Exports product card | Anthony Nguyen | [Pexels photo 12440087](https://www.pexels.com/photo/pineapples-growing-on-field-12440087/) |
 | `public/stock/metal-recycling.webp` | Scrap metal processing; Recycling, Industries | Willians Huerta | [Pexels photo 36397854](https://www.pexels.com/photo/industrial-scrap-metal-recycling-process-36397854/) |
-| `public/stock/port-logistics.webp` | Port cranes at dusk; About | Niklas Jeromin | [Pexels photo 8193332](https://www.pexels.com/photo/port-with-rows-of-cranes-at-dusk-8193332/) |
+| `public/stock/port-logistics.webp` | Port cranes at dusk; retained fallback image | Niklas Jeromin | [Pexels photo 8193332](https://www.pexels.com/photo/port-with-rows-of-cranes-at-dusk-8193332/) |
 
 The supplied Unsplash examples were considered during selection. The Pexels alternatives gave the site a consistent set of licensed, locally optimizable photographs with no prominent third-party branding in the final crops.
 
@@ -23,3 +23,15 @@ The seven country flags in `public/flags/` are the 4:3 SVG assets from [flag-ico
 
 - The four globe Earth textures are generated from public-domain Natural Earth 1:110m boundaries (see `assets/geo/README.md`) by `qa/bake-globe-textures.py`. V2 deepened light ocean contrast and kept the same country geometry and coordinates.
 - `public/globe/preview-light-1440.webp`, `preview-light-390.webp`, `preview-1440.webp` and `preview-390.webp` are optimized captures of this project’s own interactive globe at the matching theme, initial orientation and viewport. They are loading posters, not a separate illustration or geographic source.
+
+## Client-supplied operational video stills — 3 December 2026
+
+Source: owner-supplied `Nirva-Energy_preview_02.mp4`, SHA-256 `E52BE645CEDD553E75FF2CDB9A1738FED48F259DAD0C02C000B4566903002680`. Website use was authorized by the user. These assets are not covered by the stock-image license statements above. They illustrate supply-chain context; no Africhem ownership, exact chemical contents, location or shipment relationship is asserted. Source attribution is recorded here only; no website source captions are added. Original embedded watermarks remain intact.
+
+| Local asset | Source timestamp | Usage |
+| --- | --- | --- |
+| `public/operations/harbour-aerial.webp` | 00:03.500 | About hero |
+| `public/operations/industrial-tanks-terminal.webp` | 00:05.500 | Industrial Chemicals business card/detail and Custom Sourcing category |
+| `public/operations/nirva-tankers-quayside.webp` | 00:21.500 | Logistics business card/detail |
+
+All three retain the original 1920 × 1080 frame dimensions. New stills use Sharp WebP quality 90, effort 6, without sharpening, upscaling or source cropping.

@@ -13,7 +13,7 @@ Baseline: `45eee8de947c75ed2d0941e269e5b5c81dbffa7b`, current branch `refinement
 - Selected 00:21.500: Nirva-branded tankers beside vessels. Clear edges, legible branding, balanced exposure, no visible transition blend or distracting titles. Original Nirva watermark retained. No artificial sharpening, upscale or aspect-ratio change.
 - Extraction: bundled `.tmp/video-tools/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe`, `-ss 21.5 -i <original> -frames:v 1 <temporary PNG>`. Converted lossless intermediate with Sharp WebP quality 90, effort 6.
 - Delivered: `public/operations/nirva-tankers-quayside.webp`, 1920 × 1080, 292,892 bytes. Full frame displayed at its original 16:9 ratio with responsive Next Image requests. Local-only asset: no video playback or external image dependency.
-- Placement: `/other-businesses/freight-forwarding-and-logistics`, replacing the generic port photograph only on this detail route. Other detail routes and business cards retain their images. Caption explicitly attributes the client-supplied Nirva video and distinguishes pictured assets from Africhem ownership; descriptive alternative text identifies Nirva branding. No terminal location, ownership relationship or shipment claim inferred.
+- Placement: `/other-businesses/freight-forwarding-and-logistics`, replacing the generic port photograph only on this detail route. Other detail routes and business cards retain their images. Continuation supersedes the original caption: removed source caption and brand-specific alternative text at the user’s request; neutral alternative text describes tankers alongside vessels. Provenance and ownership limitations remain in this internal report. No terminal location, ownership relationship or shipment claim inferred.
 - User confirms the video was supplied for website use previously. This is the authorization relied upon; underlying videographer, vessel, personnel and third-party releases were not independently verified. Do not interpret this report as independently establishing those rights.
 
 ## Existing image audit
@@ -56,3 +56,16 @@ Reviewed indexed content of https://nirvaenergy.co.uk/ and its Why Nirva / Fuel 
 1. Medium: if hero remains soft in final rendered QA, acquire the larger licensed original of the same tank photograph; improves detail while preserving composition. Avoid artificial sharpening.
 2. Medium: review small material illustrations in wide product views; use genuine supplier imagery when supplied and authorized, improving product specificity and crop resolution. Do not invent product photography.
 3. Low: review portrait agriculture crops at wide banner ratios; adjust focal placement only when rendered review shows the subject cut off.
+
+## Continuation: additional source frames
+
+Inspected full-resolution PNG extractions at 00:03.500 and 00:05.500. Selected the harbour aerial for About and the tank-terminal aerial for Industrial Chemicals business imagery and Custom Sourcing. Both show clear structural edges without visible transition blending. Preserved full frames and embedded watermark; no artificial sharpening or upscale. Extracted using the same FFmpeg command above, substituting timestamps, then encoded with Sharp quality 90 / effort 6.
+
+- `public/operations/harbour-aerial.webp`: 1920 × 1080, 301,772 bytes.
+- `public/operations/industrial-tanks-terminal.webp`: 1920 × 1080, 517,638 bytes.
+- Updated `lib/site-image-slots.json`; preserved the logistics slot change, Home tank hero and nonindustrial photography. No active slot overrides exist. Shared business/category consumers use these slots.
+- No source caption, company attribution, location or ownership claim added to website copy. Embedded source branding remains as requested.
+- Read installed Next image reference on local sources, fill, responsive sizes and alt text. Existing responsive image components retained.
+- Coordinator owns browser review at the existing localhost:3101 preview. No additional dev or build process started. Full rendered crop and responsive watermark visibility require coordinator review; original image pixels retain the watermark.
+
+Continuation validation: targeted ESLint passed for the business detail page, About page and shared image/business/catalogue modules. Slot assertions and local asset existence checks passed; git diff --check passed. Full-resolution originals and encoded tank-terminal WebP visually inspected.
