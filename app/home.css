@@ -279,8 +279,8 @@
 .home-affiliations .home-section-heading { display: block; margin-bottom: 24px; }
 
 .home-partner-logos {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px 16px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px 20px;
   padding: clamp(8px, 1.5vw, 20px);
   background: transparent;
 }
@@ -288,10 +288,19 @@
 .home-partner-logo {
   display: block;
   position: relative;
-  height: clamp(62px, 7vw, 100px);
+  width: 100%;
+  margin-inline: auto;
+  height: clamp(96px, 9vw, 120px);
 }
 
-.home-partner-logos img { object-fit: contain; padding: 4px 12px; }
+.home-partner-logos img { object-fit: contain; padding: 4px; }
+
+/* Names provide readable identification where official dark variants are unavailable. */
+.home-partner-name { display: block; margin-top: 10px; text-align: center; font-size: .9375rem; line-height: 1.4; color: var(--ink); }
+
+@media (min-width: 480px) and (max-width: 999px) {
+  .home-partner-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 .home-closing { background: var(--surface-muted); padding-block: var(--section-space-sm); }
 .home-closing-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 32px; }

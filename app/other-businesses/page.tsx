@@ -63,10 +63,11 @@ export default function OtherBusinessesPage() {
         </div>
         <ul className={styles.logoList} role="list">
           {partnerLogos.map(partner => (
-            <li key={partner.src}>
-              <div className={styles.logo}>
-                <Image src={partner.src} alt={partner.name} fill sizes="(max-width: 767px) 42vw, 220px" />
+            <li key={partner.id}>
+              <div className={styles.logo} style={{ maxWidth: partner.size }}>
+                <Image src={partner.src} alt="" fill unoptimized sizes="(max-width: 479px) 42vw, 220px" />
               </div>
+                <span className={styles.partnerName}>{partner.name}</span>
             </li>
           ))}
         </ul>

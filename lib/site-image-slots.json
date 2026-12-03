@@ -14,12 +14,14 @@
   { "key": "category-industrial-chemicals", "label": "Products · Industrial Chemicals category", "image": "/materials/chemical-transfer.webp", "page": "/products" },
   { "key": "category-specialty-chemicals", "label": "Home · Specialty Chemicals category", "image": "/stock/industrial-refinery.webp", "page": "/" },
   { "key": "category-custom-sourcing", "label": "Products · Specialty Sourcing category", "image": "/stock/industrial-refinery.webp", "page": "/products" },
-  { "key": "partner-kailaa-chemicals", "label": "Partners · Kailaa Chemicals", "image": "/partners/kailaa-chemicals.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-trade-line", "label": "Partners · Trade Line", "image": "/partners/trade-line.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-3m-chemicals-group", "label": "Partners · 3M Chemicals Group", "image": "/partners/3m-chemicals-group.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-amaz-international", "label": "Partners · Amaz International", "image": "/partners/amaz-international.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-energex", "label": "Partners · Energex", "image": "/partners/energex.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-al-madina", "label": "Partners · Al Madina", "image": "/partners/al-madina.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-hasco-paints", "label": "Partners · Hasco Paints", "image": "/partners/hasco-paints.webp", "page": "/other-businesses#partners" },
-  { "key": "partner-nirva-energy", "label": "Partners · Nirva Energy", "image": "/partners/nirva-energy.webp", "page": "/other-businesses#partners" }
+  { "key": "partner-kailaa-chemicals", "label": "Partners · Kailaa Chemicals", "image": "/partners/kailaa-chemicals.png", "page": "/other-businesses#partners" },
+  { "key": "partner-trade-line", "label": "Partners · Trade Line", "image": "/partners/trade-line.png", "page": "/other-businesses#partners" },
+  { "key": "partner-3m-chemicals-group", "label": "Partners · 3M Chemicals Group", "image": "/partners/3m-chemicals-group.png", "page": "/other-businesses#partners" },
+  { "key": "partner-amaz-international", "label": "Partners · Amaz International", "image": "/partners/amaz-international.png", "page": "/other-businesses#partners" },
+  { "key": "partner-energex", "label": "Partners · Energex", "image": "/partners/energex.png", "page": "/other-businesses#partners" },
+  { "key": "partner-al-madina", "label": "Partners · Al Madina", "image": "/partners/al-madina.png", "page": "/other-businesses#partners" },
+  { "key": "partner-hasco-paints", "label": "Partners · Hasco Paints", "image": "/partners/hasco-paints.png", "page": "/other-businesses#partners" },
+  { "key": "partner-nirva-energy", "label": "Partners · Nirva Energy", "image": "/partners/nirva-energy.svg", "page": "/other-businesses#partners" },
+  {"key":"partner-doric","label":"Partners · Doric","image":"/partners/doric.png","page":"/other-businesses#partners"},
+  {"key":"partner-ric","label":"Partners · RIC","image":"/partners/ric.png","page":"/other-businesses#partners"}
 ]
