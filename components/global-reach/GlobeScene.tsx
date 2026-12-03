@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import Image from "next/image";
 import * as THREE from "three";
 import { networkArcs, networkLocations, type Coordinate } from "@/lib/globe/locations";
 
@@ -97,7 +98,8 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
       // The point normal faces the camera when P · (camera - P) is positive.
       const marker = markers[index];
       // Test against the Earth surface, rather than the marker radius.
-      marker.visible = projected.dot(camera.position) > 1.5 * 1.565 + .08;
+      // Keep a small visibility buffer at the horizon to avoid rapid label toggling.
+      marker.visible = projected.dot(camera.position) > 1.5 * 1.565 + (marker.visible ? -.02 : .12);
       projected.project(camera);
       marker.x = (1 + projected.x) * size.width / 2;
       marker.y = (1 - projected.y) * size.height / 2;
@@ -111,7 +113,7 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
       const width = Number(label.dataset.width);
       const height = Number(label.dataset.height);
       if (!visible || !width || !height) {
-        label.style.visibility = "hidden";
+        label.style.opacity = "0";
         return;
       }
 
@@ -135,10 +137,10 @@ function GlobeObject({ active, reducedMotion, mobile, dark, getControl, select, 
           label.style.setProperty("--leader-start", direction > 0 ? "0%" : "100%");
           label.style.setProperty("--leader-length", Math.hypot(dx, dy) + "px");
           label.style.setProperty("--leader-angle", Math.atan2(-dy, -dx) + "rad");
-          label.style.visibility = "visible";
+           label.style.opacity = "1";
           return;
       }
-      label.style.visibility = "hidden";
+       label.style.opacity = "0";
     });
     const reveal = reducedMotion ? 1 : Math.min(1, time / 1.5);
     routes.forEach((_, index) => {
@@ -298,8 +300,11 @@ export default function GlobeScene(props: Props) {
     <Suspense fallback={null}><GlobeObject {...props} mobile={mobile} dark={dark} getControl={getControl} select={props.onSelectionChange} labels={labels} /></Suspense>
   </Canvas>
   <div className="globe-labels" aria-hidden="true">
-    {networkLocations.map(({ name }, index) => (
-      <div className="globe-label" key={name} ref={(label) => { labels.current[index] = label; }}>{name}</div>
+    {networkLocations.map(({ name, flag, relationship }, index) => (
+      <div className="globe-label" key={name} ref={(label) => { labels.current[index] = label; }}>
+        <Image src={`/flags/${flag}.svg`} alt="" width={18} height={14} unoptimized />
+        <span>{name}<small>{relationship}</small></span>
+      </div>
     ))}
   </div>
   </div>;

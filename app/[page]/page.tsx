@@ -7,7 +7,7 @@ const pages = {
     title: "Privacy Policy",
     intro: "How information is handled when you use this website or make a business enquiry.",
     sections: [
-      ["Who this covers", "This policy describes the Africhem Globalz website and enquiries sent to us through it. The legal entity operating the website and its registered address are being confirmed for this draft."],
+      ["Who this covers", "This policy describes the Africhem Globalz website and enquiries sent to us through it. The legal entity operating the website and its registered address are being confirmed."],
       ["Information you provide", "A quotation enquiry may include your name, business email, phone number, company, product category, product, quantity, unit, destination and message. The exact fields depend on the enquiry selected. We also receive information you choose to send by email, phone or WhatsApp. Please avoid sending sensitive personal information through these channels."],
       ["How enquiries are handled", "We use the details you provide to assess and respond to your business enquiry and discuss specifications, sourcing and possible commercial terms. When the online form is configured, its server sends the enquiry to our business mailbox through Resend. If online submission is unavailable, the form says so and offers direct contact options."],
       ["Technical information", "The web server and hosting infrastructure may process request information such as IP address, browser details, requested page and time to deliver the site and handle errors. The quotation endpoint checks request origin, size and submission frequency. The rate limit uses an in-memory IP record for about a minute; it is not placed in browser storage."],
@@ -15,7 +15,7 @@ const pages = {
       ["Recipients and other services", "An enabled online enquiry is transmitted to Resend for email delivery and to the configured business mailbox. Direct email, phone, WhatsApp and social links are separate services with their own practices. We do not embed those services on this site. Hosting and email providers may process technical or enquiry information as needed to provide their services."],
       ["Retention and protection", "Browser consent and theme choices remain until changed or cleared; the introduction flag lasts for the browser session. Enquiry email retention, hosting logs, any international transfers and detailed safeguards depend on the configured services and business practices and are being confirmed. No fixed retention period or security guarantee is asserted here."],
       ["Your requests", "You may contact us to ask about, correct or request deletion of information supplied in an enquiry, or to raise a privacy concern. We will assess requests under applicable law and any records we need to retain. Browser storage choices can be changed at any time using Cookie Settings."],
-      ["Updates", "We may revise this policy when the website or its information practices change. The version date below identifies this draft."],
+      ["Updates", "We may revise this policy when the website or its information practices change."],
     ],
   },
   terms: {
@@ -30,7 +30,7 @@ const pages = {
       ["External services", "Links to WhatsApp, social platforms or other external sites take you to services we do not operate. Their own terms and privacy practices apply."],
       ["Website content and availability", "Website text, design and images should not be copied or presented as your own without permission, subject to applicable rights and exceptions. We may correct, remove or update content and cannot promise uninterrupted website availability. Please confirm specifications and suitability independently before making a business decision."],
       ["Responsibility", "Website information is provided for general enquiry purposes. Any disclaimer or limitation of liability must be assessed under applicable law and cannot exclude liability that the law does not permit to be excluded."],
-      ["Site changes", "We may update website content and these terms. The date below identifies this version. For questions about a specific enquiry or transaction, contact us directly."],
+      ["Site changes", "We may update website content and these terms. For questions about a specific enquiry or transaction, contact us directly."],
     ],
   },
 } as const;
@@ -39,5 +39,5 @@ export function generateStaticParams() { return Object.keys(pages).map(page => (
 export async function generateMetadata({ params }: { params: Promise<{ page: string }> }): Promise<Metadata> { const { page } = await params; const data = pages[page as keyof typeof pages]; return data ? { title: data.title, description: data.intro, alternates: { canonical: `/${page}` } } : {}; }
 export default async function Page({ params }: { params: Promise<{ page: string }> }) {
   const { page } = await params; const data = pages[page as keyof typeof pages]; if (!data) notFound();
-  return <article className="revision-page legal-page"><header className="revision-hero wrap"><p className="revision-kicker">WEBSITE INFORMATION</p><h1>{data.title}</h1><p>{data.intro}</p><p className="legal-date">Draft for review · 29 November 2026</p></header><div className="wrap legal-content"><nav className="legal-toc" aria-label="On this page">{data.sections.map(([title], index) => <a key={title} href={`#section-${index + 1}`}>{title}</a>)}</nav>{data.sections.map(([title, value], index) => <section id={`section-${index + 1}`} key={title}><h2>{title}</h2><p>{value}</p></section>)}<section><h2>Contact</h2><p>Questions about this page? Email <a href={`mailto:${company.email}`}>{company.email}</a>.</p></section></div></article>;
+  return <article className="revision-page legal-page"><header className="revision-hero wrap"><p className="revision-kicker">WEBSITE INFORMATION</p><h1>{data.title}</h1><p>{data.intro}</p></header><div className="wrap legal-content"><nav className="legal-toc" aria-label="On this page">{data.sections.map(([title], index) => <a key={title} href={`#section-${index + 1}`}>{title}</a>)}</nav>{data.sections.map(([title, value], index) => <section id={`section-${index + 1}`} key={title}><h2>{title}</h2><p>{value}</p></section>)}<section><h2>Contact</h2><p>Questions about this page? Email <a href={`mailto:${company.email}`}>{company.email}</a>.</p></section></div></article>;
 }

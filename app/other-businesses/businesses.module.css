@@ -65,34 +65,42 @@
 
 .logoList {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 24px;
   margin: 0;
-  padding: clamp(20px, 3vw, 40px);
+  padding: clamp(8px, 1.5vw, 20px);
   list-style: none;
   background: transparent;
 }
 
 .logoList li {
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: start;
 }
 
 .logo {
   position: relative;
   width: 100%;
   max-width: 220px;
-  height: clamp(76px, 8.5vw, 120px);
+  height: clamp(96px, 9vw, 120px);
 }
 
 .logo img {
   object-fit: contain;
 }
 
-.logoList li:nth-child(2) .logo,
-.logoList li:nth-child(5) .logo,
-.logoList li:nth-child(6) .logo {
-  height: clamp(70px, 7.5vw, 106px);
+.partnerName {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: .9375rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+@media (min-width: 480px) and (max-width: 999px) {
+  .page .logoList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .network {

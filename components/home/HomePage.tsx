@@ -96,10 +96,11 @@ export function HomePage() {
           </header>
           <ul className="home-partner-logos">
             {partnerLogos.map(partner => (
-              <li key={partner.src}>
-                <div className="home-partner-logo">
-                  <Image src={partner.src} alt={partner.name} fill sizes="(max-width: 479px) 44vw, (max-width: 899px) 22vw, (max-width: 1440px) 23vw, 320px" />
+              <li key={partner.id}>
+                <div className="home-partner-logo" style={{ maxWidth: partner.size }}>
+                  <Image src={partner.src} alt="" fill unoptimized sizes="(max-width: 479px) 42vw, 220px" />
                 </div>
+                <span className="home-partner-name">{partner.name}</span>
               </li>
             ))}
           </ul>

@@ -17,7 +17,7 @@ export function HomeIntro() {
           </div>
         </div>
         <div className="home-material-stage" aria-hidden="true">
-          <Image src={siteImage("home-hero", "/stock/industrial-tanks-sunset.webp")} alt="" fill preload sizes="(max-width: 767px) 100vw, (max-width: 1440px) 50vw, 700px" className="home-material-image" />
+          <Image src={siteImage("home-hero", "/stock/industrial-tanks-sunset.webp")} alt="" fill preload sizes="(max-width: 899px) 100vw, 50vw" className="home-material-image" />
         </div>
       </div>
     </section>
