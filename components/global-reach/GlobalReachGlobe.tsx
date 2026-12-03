@@ -3,6 +3,7 @@
 import { Component, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useReducedMotion } from "motion/react";
+import { clientContent } from "@/lib/content/company";
 import { networkLocations } from "@/lib/globe/locations";
 
 const GlobeScene = dynamic(() => import("./GlobeScene"), { ssr: false, loading: () => null });
@@ -60,10 +61,10 @@ export function GlobalReachGlobe() {
     <div className="reach-globe-layout">
       <div className="reach-globe-intro">
         <h1 id="reach-title">GLOBAL<br />{" "}<span>REACH.</span></h1>
-        <p className="reach-globe-summary">From our base in India, we connect buyers and business partners across Asia, Africa, the Middle East and Europe.</p>
-        <a className="reach-globe-cue" href="#reach-partners">Explore our markets <span aria-hidden="true">↓</span></a>
+        <p className="reach-globe-summary">{clientContent.network.overview}</p>
+        <a className="reach-globe-cue" href="#reach-partners">Explore our network <span aria-hidden="true">↓</span></a>
         <div className="reach-globe-hud">
-          <div className="globe-selection" aria-live="polite">{selected === null ? "Drag the globe or select a marker." : <><span>{networkLocations[selected].primary ? "Operating base" : "Partner market"}</span><strong>{networkLocations[selected].name}</strong></>}</div>
+          <div className="globe-selection" aria-live="polite">{selected === null ? "Drag the globe or select a marker." : <><span>{networkLocations[selected].relationship}</span><strong>{networkLocations[selected].name}</strong></>}</div>
         </div>
       </div>
       <div ref={stage} className="reach-globe-stage globe-stage" data-painted={painted}>
@@ -71,7 +72,7 @@ export function GlobalReachGlobe() {
         <div className="globe-preview" aria-hidden="true" />
         <GlobeBoundary><GlobeScene dark={dark} active={active} reducedMotion={reducedMotion} onSelectionChange={setSelected} /></GlobeBoundary>
       </div>
-      <p className="reach-globe-caption">Markers show our operating base and partner markets. Arcs illustrate business relationships and do not represent shipping routes or office locations.</p>
+      <p className="reach-globe-caption">Egypt is our primary base; Kuwait and the UAE are home to our principals. Other markers show business relationships. Arcs are illustrative, not shipping routes or office locations.</p>
     </div>
   </section>;
 }
