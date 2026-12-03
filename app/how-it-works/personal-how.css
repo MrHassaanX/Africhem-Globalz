@@ -2,6 +2,29 @@
   border-bottom: 1px solid var(--line);
   padding-block: clamp(32px, 5vw, 64px);
 }
+.how-personal .how-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 52px);
+}
+.how-intro-copy > p:not(.revision-kicker) {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.how-intro-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+}
+@media (max-width: 760px) {
+  .how-personal .how-intro { grid-template-columns: minmax(0, 1fr); }
+}
 .how-personal .buyer-journey {
   background: var(--surface-cool);
   padding: clamp(28px, 4vw, 52px) max(var(--gutter), calc((100vw - 1260px) / 2 + var(--gutter)));
