@@ -20,7 +20,7 @@ const defaults = Object.fromEntries([...source.matchAll(/^  ("(?:[^"\\]|\\.)+"|[
   .map(match => [match[1].startsWith('"') ? JSON.parse(match[1]) : match[1], { description: JSON.parse(match[2]), image: ({ polymers: "/materials/mineral-crystal.webp", fuels: "/stock/industrial-tanks-sunset.webp", coatings: "/materials/chemical-transfer.webp", solvents: "/materials/liquid-glass.webp", industrial: "/materials/industrial-fluid.webp", transfer: "/materials/chemical-transfer.webp", refinery: "/stock/industrial-refinery.webp", port: "/stock/port-logistics.webp" })[match[3]] }]));
 if (names.length !== Object.keys(defaults).length) throw new Error("Could not load all product cards.");
 const imageSlots = JSON.parse(await readFile(imageSlotsFile, "utf8"));
-const validImage = path => typeof path === "string" && /^\/(materials|stock|partners|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path);
+const validImage = path => typeof path === "string" && (/^\/(materials|stock|partners|operations|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path) || path === "/partners/nirva-energy.svg");
 
 async function edits() { return JSON.parse(await readFile(editsFile, "utf8")); }
 function send(res, status, value) {
@@ -48,7 +48,7 @@ const server = createServer(async (req, res) => {
       const path = url.pathname.slice(6);
       if (!validImage(path)) return send(res, 404, { error: "Image not found." });
       const file = await readFile(join(publicDir, path));
-      res.writeHead(200, { "Content-Type": path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "image/jpeg", "Cache-Control": "no-store" }); return res.end(file);
+      res.writeHead(200, { "Content-Type": path.endsWith(".svg") ? "image/svg+xml" : path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : "image/jpeg", "Cache-Control": "no-store" }); return res.end(file);
     }
     if (req.method === "POST" && ["/api/products", "/api/images", "/api/upload"].includes(url.pathname)) {
       if (req.headers.origin !== `http://${host}` || req.headers["x-panel-token"] !== token) return send(res, 403, { error: "Invalid panel request." });
