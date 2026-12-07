@@ -12,7 +12,7 @@ If the default ports are taken, set `REVIEW_SITE_PORT` and `REVIEW_PANEL_PORT` b
 
 ## Edit and review
 
-- **Hero and card images:** Change the Home, About, and How it works hero backgrounds, Industries cards, product category artwork, and other business cards. A saved business image updates wherever that business card image appears.
+- **Hero and card images:** Change the Home, About, and How it works hero backgrounds, current product categories, and other business cards. Each **View page** link opens a page that displays that image. A saved business image updates wherever that business image appears.
 - **Product cards:** Change the description and image of the 33 product cards on category pages. The matching individual product pages use the same saved description and image.
 - Enter a path to an existing image under `/stock/`, `/materials/`, `/operations/`, or `/review-images/`, or upload a PNG, JPEG, or WebP file up to 5 MB. The image preview fits the whole file; the website may crop it differently. Use images that the client has approved for publication. Company logos, certification artwork, partner marks, flags, and contact icons are outside this panel.
 - Press **Save changes**, then refresh the open website preview if Next's development reload has not updated it already. The panel shows the selected image immediately; the website reads saved changes from `lib/site-image-edits.json` and `app/products/review-edits.json`. Uploaded images are saved under `public/review-images/`.

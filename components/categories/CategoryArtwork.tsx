@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { CategoryVisual } from "@/lib/categories";
-import { siteImage } from "@/lib/site-images";
 
 const categoryPhotos: Record<CategoryVisual, string> = {
   chemicals: "/stock/industrial-refinery.webp",
@@ -11,6 +10,6 @@ const categoryPhotos: Record<CategoryVisual, string> = {
 
 export function CategoryArtwork({ visual }: { visual: CategoryVisual }) {
   return <div className={`category-art category-art-${visual}`} aria-hidden="true">
-    <Image className="category-art-image" src={siteImage(`category-art-${visual}`, categoryPhotos[visual])} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" />
+    <Image className="category-art-image" src={categoryPhotos[visual]} alt="" fill sizes="(max-width: 767px) 100vw, 50vw" />
   </div>;
 }
