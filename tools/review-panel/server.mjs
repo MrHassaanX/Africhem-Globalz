@@ -44,8 +44,8 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'" });
       return res.end(html);
     }
-    if (req.method === "GET" && url.pathname === "/api/products") { const current = await edits(); return send(res, 200, { products: names.map(name => ({ name, ...defaults[name], ...current[name] })) }); }
-    if (req.method === "GET" && url.pathname === "/api/images") { const current = JSON.parse(await readFile(imageEditsFile, "utf8")); return send(res, 200, { images: imageSlots.map(slot => ({ ...slot, image: current[slot.key] ?? slot.image })) }); }
+    if (req.method === "GET" && url.pathname === "/api/products") { const current = await edits(); return send(res, 200, { products: names.map(name => ({ name, ...defaults[name], ...current[name], defaultImage: defaults[name].image })) }); }
+    if (req.method === "GET" && url.pathname === "/api/images") { const current = JSON.parse(await readFile(imageEditsFile, "utf8")); return send(res, 200, { images: imageSlots.map(slot => ({ ...slot, defaultImage: slot.image, image: current[slot.key] ?? slot.image })) }); }
     if (req.method === "GET" && url.pathname.startsWith("/image/")) {
       const path = url.pathname.slice(6);
       if (!validImage(path)) return send(res, 404, { error: "Image not found." });
@@ -56,17 +56,34 @@ const server = createServer(async (req, res) => {
       if (req.headers.origin !== `http://${host}` || req.headers["x-panel-token"] !== token) return send(res, 403, { error: "Invalid panel request." });
       if (url.pathname === "/api/products") {
         const data = JSON.parse((await body(req, 100_000)).toString());
-        if (!names.includes(data.name) || typeof data.description !== "string" || data.description.trim().length < 8 || data.description.length > 300 || !validImage(data.image)) return send(res, 400, { error: "Enter a valid description and image." });
+        if (!names.includes(data.name)) return send(res, 400, { error: "Select a listed product." });
+        const current = await edits();
+        if (data.restoreImage === true) {
+          const description = current[data.name]?.description ?? defaults[data.name].description;
+          if (description === defaults[data.name].description) delete current[data.name];
+          else current[data.name] = { description, image: defaults[data.name].image };
+          await writeFile(editsFile, JSON.stringify(current, null, 2) + "\n");
+          return send(res, 200, { saved: true, image: defaults[data.name].image, description });
+        }
+        if (typeof data.description !== "string" || data.description.trim().length < 8 || data.description.length > 300 || !validImage(data.image)) return send(res, 400, { error: "Enter a valid description and image." });
         await readFile(join(publicDir, data.image));
-        const current = await edits(); current[data.name] = { description: data.description.trim(), image: data.image };
+        current[data.name] = { description: data.description.trim(), image: data.image };
         await writeFile(editsFile, JSON.stringify(current, null, 2) + "\n");
         return send(res, 200, { saved: true });
       }
       if (url.pathname === "/api/images") {
         const data = JSON.parse((await body(req, 20_000)).toString());
-        if (!imageSlots.some(slot => slot.key === data.key) || !validImage(data.image)) return send(res, 400, { error: "Select a listed image placement and valid image." });
+        const slot = imageSlots.find(slot => slot.key === data.key);
+        if (!slot) return send(res, 400, { error: "Select a listed image placement." });
+        const current = JSON.parse(await readFile(imageEditsFile, "utf8"));
+        if (data.restoreImage === true) {
+          delete current[data.key];
+          await writeFile(imageEditsFile, JSON.stringify(current, null, 2) + "\n");
+          return send(res, 200, { saved: true, image: slot.image });
+        }
+        if (!validImage(data.image)) return send(res, 400, { error: "Select a valid image." });
         await readFile(join(publicDir, data.image));
-        const current = JSON.parse(await readFile(imageEditsFile, "utf8")); current[data.key] = data.image;
+        current[data.key] = data.image;
         await writeFile(imageEditsFile, JSON.stringify(current, null, 2) + "\n");
         return send(res, 200, { saved: true });
       }
