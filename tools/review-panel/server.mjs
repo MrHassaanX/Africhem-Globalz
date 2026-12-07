@@ -12,6 +12,8 @@ const publicDir = join(root, "public");
 const uploadDir = join(publicDir, "review-images");
 const panelFile = join(root, "tools/review-panel/index.html");
 const port = Number(process.env.REVIEW_PANEL_PORT || 3182);
+const sitePort = Number(process.env.REVIEW_SITE_PORT || 3101);
+if (!Number.isInteger(port) || port < 1 || port > 65535 || !Number.isInteger(sitePort) || sitePort < 1 || sitePort > 65535) throw new Error("Invalid local port.");
 const token = randomBytes(24).toString("hex");
 const source = await readFile(join(root, "app/products/product-presentations.ts"), "utf8");
 const names = [...source.matchAll(/^  ("(?:[^"\\]|\\.)+"|[A-Za-z][A-Za-z0-9]*): \{ description:/gm)]
@@ -20,7 +22,7 @@ const defaults = Object.fromEntries([...source.matchAll(/^  ("(?:[^"\\]|\\.)+"|[
   .map(match => [match[1].startsWith('"') ? JSON.parse(match[1]) : match[1], { description: JSON.parse(match[2]), image: ({ polymers: "/materials/mineral-crystal.webp", fuels: "/stock/industrial-tanks-sunset.webp", coatings: "/materials/chemical-transfer.webp", solvents: "/materials/liquid-glass.webp", industrial: "/materials/industrial-fluid.webp", transfer: "/materials/chemical-transfer.webp", refinery: "/stock/industrial-refinery.webp", port: "/stock/port-logistics.webp" })[match[3]] }]));
 if (names.length !== Object.keys(defaults).length) throw new Error("Could not load all product cards.");
 const imageSlots = JSON.parse(await readFile(imageSlotsFile, "utf8"));
-const validImage = path => typeof path === "string" && (/^\/(materials|stock|partners|operations|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path) || path === "/partners/nirva-energy.svg");
+const validImage = path => typeof path === "string" && (/^\/(materials|stock|partners|operations|certifications|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path) || path === "/partners/nirva-energy.svg" || path === "/africhem-logo.png" || path === "/whatsapp-logo.png");
 
 async function edits() { return JSON.parse(await readFile(editsFile, "utf8")); }
 function send(res, status, value) {
@@ -38,8 +40,8 @@ const server = createServer(async (req, res) => {
     if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(host)) return send(res, 403, { error: "Local access only." });
     const url = new URL(req.url, `http://${host}`);
     if (req.method === "GET" && url.pathname === "/") {
-      const html = (await readFile(panelFile, "utf8")).replace("__PANEL_TOKEN__", token);
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self' http://localhost:3181 http://localhost:3000 data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'" });
+      const html = (await readFile(panelFile, "utf8")).replace("__PANEL_TOKEN__", token).replace("__SITE_PORT__", String(sitePort));
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'" });
       return res.end(html);
     }
     if (req.method === "GET" && url.pathname === "/api/products") { const current = await edits(); return send(res, 200, { products: names.map(name => ({ name, ...defaults[name], ...current[name] })) }); }

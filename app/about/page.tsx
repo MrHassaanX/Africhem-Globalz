@@ -65,7 +65,7 @@ export default function AboutPage() {
         </div>
         <figure className={styles.certificationMedia}>
           <div className={styles.certificationImage}>
-            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" fill sizes="(max-width: 799px) 92vw, 540px" />
+            <Image src={siteImage("about-certification", "/certifications/africhem-iso-9001.jpeg")} alt="Africhem Globalz ISO 9001:2015 certification marks" fill sizes="(max-width: 799px) 92vw, 540px" />
           </div>
           <figcaption>Quality management certification</figcaption>
         </figure>
@@ -128,7 +128,7 @@ export default function AboutPage() {
             <p>Our founder’s principle is simple: people buy from people. We put the client’s interests first and aim to earn long-term trust by taking responsibility for the order and staying available when problems arise.</p>
             {founderProfile.name && founderProfile.role && founderProfile.biography && (
               <div className={styles.founder}>
-                {founderProfile.portrait && <Image src={founderProfile.portrait} alt={founderProfile.name} width={520} height={650} sizes="(max-width: 767px) 80vw, 260px" />}
+                {founderProfile.portrait && <Image src={siteImage("about-founder", founderProfile.portrait)} alt={founderProfile.name} width={520} height={650} sizes="(max-width: 767px) 80vw, 260px" />}
                 <h3>{founderProfile.name}</h3>
                 <p>{founderProfile.role}</p>
                 <p>{founderProfile.biography}</p>

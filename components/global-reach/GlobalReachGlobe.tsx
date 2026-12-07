@@ -72,7 +72,7 @@ export function GlobalReachGlobe() {
         <div className="globe-preview" aria-hidden="true" />
         <GlobeBoundary><GlobeScene dark={dark} active={active} reducedMotion={reducedMotion} onSelectionChange={setSelected} /></GlobeBoundary>
       </div>
-      <p className="reach-globe-caption">Egypt is our primary base; Kuwait and the UAE are home to our principals. Other markers show business relationships. Arcs are illustrative, not shipping routes or office locations.</p>
+      <p className="reach-globe-caption">India is our primary base; Kuwait and the UAE are home to our principals. Other markers show business relationships. Arcs are illustrative, not shipping routes or office locations.</p>
     </div>
   </section>;
 }

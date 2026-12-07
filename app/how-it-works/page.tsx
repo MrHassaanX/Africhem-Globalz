@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { siteImage } from "@/lib/site-images";
 import { BuyerJourney } from "@/components/BuyerJourney";
 import "./personal-how.css";
 export const metadata: Metadata = { title: "How It Works", description: "From product enquiry to sourcing discussion and delivery planning in four clear steps.", alternates: { canonical: "/how-it-works" } };
@@ -14,7 +15,7 @@ export default function HowItWorksPage() {
         </div>
         <Image
           className="how-intro-image"
-          src="/operations/harbour-aerial-clean.webp"
+          src={siteImage("how-it-works-hero", "/operations/harbour-aerial-clean.webp")}
           alt="Aerial view of a harbour with a vessel and quayside warehouses"
           width={1920}
           height={1080}

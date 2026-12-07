@@ -106,7 +106,7 @@
   box-shadow: 0 10px 32px #102e4014;
 }
 
-.certificationImage img { object-fit: cover; }
+.certificationImage img { object-fit: contain; }
 
 .certificationMedia figcaption {
   margin-top: 8px;

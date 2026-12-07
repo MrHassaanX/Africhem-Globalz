@@ -3,6 +3,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { siteImage } from "@/lib/site-images";
 import { m } from "motion/react";
 import { navigation } from "@/lib/site";
 import { QuoteLink } from "@/components/QuoteLink";
@@ -46,7 +47,7 @@ export function Header() {
   }, [pathname]);
   return <header className="header" ref={header}>
     <Link href="/" className="brand" aria-label="Africhem Globalz — Home">
-      <Image src="/africhem-logo.png" alt="AFRICHEM GLOBALZ" width={1041} height={271} sizes="(max-width: 600px) 145px, 190px" priority />
+      <Image src={siteImage("brand-logo", "/africhem-logo.png")} alt="AFRICHEM GLOBALZ" width={1041} height={271} sizes="(max-width: 600px) 145px, 190px" priority />
     </Link>
     <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(item =>
       <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>{item.label}</Link>
