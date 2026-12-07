@@ -1,5 +1,3 @@
-import { siteImage } from "./site-images";
-
 // Optical widths in CSS pixels; retain supplied colors and original proportions.
 const partnerDefaults = [
   {
@@ -64,9 +62,6 @@ const partnerDefaults = [
   }
 ] as const;
 
-export const partnerLogos = partnerDefaults.map(item => ({
-  ...item,
-  src: siteImage(`partner-${item.id}`, item.src),
-}));
+export const partnerLogos = partnerDefaults;
 
 export const partnersHref = "/other-businesses#partners";

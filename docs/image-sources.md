@@ -26,12 +26,12 @@ The seven country flags in `public/flags/` are the 4:3 SVG assets from [flag-ico
 
 ## Client-supplied operational video stills — 3 December 2026
 
-Source: owner-supplied `Nirva-Energy_preview_02.mp4`, SHA-256 `E52BE645CEDD553E75FF2CDB9A1738FED48F259DAD0C02C000B4566903002680`. Website use was authorized by the user. These assets are not covered by the stock-image license statements above. They illustrate supply-chain context; no Africhem ownership, exact chemical contents, location or shipment relationship is asserted. Source attribution is recorded here only; no website source captions are added. Original embedded watermarks remain intact.
+Source: owner-supplied `Nirva-Energy_preview_02.mp4`, SHA-256 `E52BE645CEDD553E75FF2CDB9A1738FED48F259DAD0C02C000B4566903002680`. Website use was authorized by the user. These assets are not covered by the stock-image license statements above. They illustrate supply-chain context; no Africhem ownership, exact chemical contents, location or shipment relationship is asserted. Source attribution is recorded here only; no website source captions are added. The displayed versions have the Nirva branding removed.
 
 | Local asset | Source timestamp | Usage |
 | --- | --- | --- |
-| `public/operations/harbour-aerial.webp` | 00:03.500 | About hero |
-| `public/operations/industrial-tanks-terminal.webp` | 00:05.500 | Industrial Chemicals business card/detail and Custom Sourcing category |
-| `public/operations/nirva-tankers-quayside.webp` | 00:21.500 | Logistics business card/detail |
+| `public/operations/harbour-aerial-clean.webp` | 00:03.500 | About and How It Works heroes |
+| `public/operations/industrial-tanks-terminal-clean.webp` | 00:05.500 | Industrial Chemicals business card/detail and Custom Sourcing category |
+| `public/operations/tankers-quayside-clean.webp` | 00:21.500 | Logistics business card/detail |
 
-All three retain the original 1920 × 1080 frame dimensions. New stills use Sharp WebP quality 90, effort 6, without sharpening, upscaling or source cropping.
+These edited stills remove Nirva branding; their dimensions may differ from the source frames. The original branded WebPs were removed from the working tree and remain in Git history. See `docs/image-branding-edits-2026-12-03.md` for the edit record.

@@ -12,16 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/global-reach" },
 };
 
-const markets: Record<(typeof networkLocations)[number]["name"], [flag: string, description: string]> = {
-  India: ["in", "Business relationships in India."],
-  Kenya: ["ke", "East Africa business relationships, sourcing opportunities and trade connections."],
-  Uganda: ["ug", "Agricultural sourcing opportunities and business development relationships."],
-  UAE: ["ae", "Our principals are based in the UAE."],
-  Kuwait: ["kw", "Our principals are based in Kuwait."],
-  Egypt: ["eg", "Egypt is the primary base of Africhem Globalz."],
-  "United Kingdom": ["gb", "Commercial discussions and market engagement across the UK and Europe."],
-};
-
 const tradeSupport = [
   ["Sourcing and introductions", "We discuss sourcing and product specifications and help connect buyers with relevant suppliers and business contacts."],
   ["Market development", "Local insights and regional relationships inform trade discussions and help identify opportunities for collaboration."],
@@ -51,18 +41,12 @@ export default function GlobalReachPage() {
                 <h3 id={`reach-group-${index}`}>{title}</h3>
               </div>
               <ul className="reach-country-list" data-relationship={relationship}>
-                {networkLocations.filter((location) => location.relationship === relationship).map(({ name, primary }) => {
-                  const [flag, description] = markets[name];
-                  return (
-                    <li key={name} data-primary={primary || undefined}>
-                      <Image src={`/flags/${flag}.svg`} alt="" width={40} height={30} unoptimized />
-                      <div>
-                        <h4>{name}</h4>
-                        <p>{description}</p>
-                      </div>
-                    </li>
-                  );
-                })}
+                {networkLocations.filter((location) => location.relationship === relationship).map(({ name, flag, primary }) => (
+                  <li key={name} data-primary={primary || undefined}>
+                    <Image src={`/flags/${flag}.svg`} alt="" width={40} height={30} unoptimized />
+                    <h4>{name}</h4>
+                  </li>
+                ))}
               </ul>
             </section>
           ))}

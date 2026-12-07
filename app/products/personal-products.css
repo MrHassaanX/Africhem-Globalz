@@ -327,3 +327,7 @@
   .product-item-grid { gap: 10px; }
   .product-item-grid > li > :is(a, span) { padding: 12px; }
 }
+.product-detail-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); align-items: center; gap: clamp(24px, 4vw, 64px); }
+.product-detail-image { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+.product-detail-image img { object-fit: cover; }
+@media (max-width: 767px) { .product-detail-hero { grid-template-columns: 1fr; } }

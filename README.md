@@ -26,15 +26,15 @@ From your project directory, open your terminal (e.g., PowerShell) and run:
 # Install clean dependencies
 npm ci
 
-# Start the local development server
-npm run dev
+# Start the website and review panel together
+npm run dev:review
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the live site. If port 3000 is occupied, Next.js will automatically select an alternate local address. Press `Ctrl + C` to stop the server.
+Open the [website](http://localhost:3101/) or the [review panel](http://127.0.0.1:3182/). Press `Ctrl+C` to stop both. For the website alone, run `npm run dev` (default port 3000).
 
 ### Local image and product review panel
 
-To review and edit the Home/About hero images, business and category images, or product card images and descriptions, follow the [review panel instructions](tools/review-panel/README.md). Run the site on port 3181 and the separate panel on port 3182. Saved edits are files in your checkout and must be committed for others to see them. The panel does not run in the public Vercel site.
+To run the website and local review panel together, use `npm run dev:review`. Open the [website](http://localhost:3101/) and [panel](http://127.0.0.1:3182/); press `Ctrl+C` to stop both. The panel edits hero and card images plus product display names, descriptions and images. See the [review panel instructions](tools/review-panel/README.md) for editing and custom ports. Saved edits are files in your checkout and must be committed for others to see them. The panel does not run in the public Vercel site.
 
 ### Environment Setup
 Environment settings are configured via `.env` files:

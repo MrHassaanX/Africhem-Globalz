@@ -35,7 +35,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
         {data.slug === "freight-forwarding-and-logistics" ? (
           <figure className={detailStyles.operation}>
             <Image
-              src="/operations/tankers-quayside-clean.webp"
+              src={data.image}
               alt="Fuel tankers alongside vessels at a quayside"
               width={1920}
               height={1080}

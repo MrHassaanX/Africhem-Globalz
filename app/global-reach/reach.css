@@ -51,15 +51,7 @@
   font-size: 14px;
 }
 .globe-selection strong { color: var(--reach-text); font-size: 1rem; }
-.reach-globe-caption {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--reach-rule);
-  color: var(--reach-muted);
-  font-size: .875rem;
-  line-height: 1.5;
-}
+.globe-selection img { display: block; flex: none; width: 18px; height: 14px; object-fit: cover; }
 .reach-globe-stage { position: relative; height: clamp(360px, 41vw, 630px); }
 .globe-stage canvas { display: block; }
 .globe-atmosphere { position: absolute; inset: 9% 16%; border-radius: 50%; background: var(--reach-atmosphere); filter: blur(28px); pointer-events: none; }
@@ -231,7 +223,6 @@
 .reach-group-heading p { margin-top: 6px; }
 .reach-country-list[data-relationship="Principals"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .reach-country-list[data-relationship="Business relationships"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.globe-label small { display: block; font-size: 12px; line-height: 1.35; font-weight: 400; }
 @media (max-width: 559px) {
   .reach-country-list[data-relationship] { grid-template-columns: minmax(0, 1fr); }
 }

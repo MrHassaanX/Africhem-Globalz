@@ -5,16 +5,18 @@ The panel is a separate Node.js process bound to `127.0.0.1`. It is not a Next.j
 ## Start it
 
 1. Pull the latest branch and run `npm ci` if this is your first time.
-2. Start the website with `npm run dev -- --hostname 127.0.0.1 --port 3181`.
-3. In a second terminal, start the panel with `npm run review-panel`.
-4. Open the [website](http://127.0.0.1:3181/) and [panel](http://127.0.0.1:3182/). Each collaborator runs their own copy; these localhost links are not shared public links.
+2. Run `npm run dev:review`. One terminal starts both servers; press `Ctrl+C` to stop both.
+3. Open the [website](http://localhost:3101/) and [panel](http://127.0.0.1:3182/). Each collaborator runs their own copy; these localhost links are not shared public links.
+
+If the default ports are taken, set `REVIEW_SITE_PORT` and `REVIEW_PANEL_PORT` before running the command. The panel's links will use the chosen website port.
 
 ## Edit and review
 
-- **Page images:** Change the Home and About hero images, other business images, product category images, and partner logos. One saved business or partner image updates wherever it appears. Category images update the Home category cards and product pages.
-- **Product cards:** Change the description and image of the 33 product cards on category pages.
-- Enter a path to an existing image under `/stock/`, `/materials/`, `/partners/`, or `/review-images/`, or upload a PNG, JPEG, or WebP file up to 5 MB. Use images that the client has approved for publication.
-- Press **Save changes**, then refresh the website page. The panel writes image choices to `lib/site-image-edits.json` and card changes to `app/products/review-edits.json`. Uploaded images are saved under `public/review-images/`.
+- **Hero and card images:** Change the Home, About, and How it works hero backgrounds, current product categories, and other business cards. Each **View page** link opens a page that displays that image. A saved business image updates wherever that business image appears.
+- **Product cards:** Change the displayed name, description and image of the 33 product cards on category pages. Each **View page** link jumps to the card. Matching individual product pages use the same display name, description and image; product URLs and internal lookup names stay stable.
+- Enter a path to an existing image under `/stock/`, `/materials/`, `/operations/`, or `/review-images/`, or upload a PNG, JPEG, or WebP file up to 5 MB. The image preview fits the whole file; the website may crop it differently. Use images that the client has approved for publication. Company logos, certification artwork, partner marks, flags, and contact icons are outside this panel.
+- Press a card’s **Save changes** to save its name, description and image together, or **Save all changes** to save edits across both panel tabs at once. Drafts remain when switching tabs or searching. Refresh the open website preview if Next's development reload has not updated it already. Images fill their website frames without stretching; some edges may crop. The website reads saved changes from `lib/site-image-edits.json` and `app/products/review-edits.json`. Uploaded images are saved under `public/review-images/`.
+- Press **Restore original image** on any image placement or product card to use the image that shipped with the website. This saves immediately and leaves product description edits intact. It removes the image choice from the edit data, but keeps previously uploaded files in `public/review-images/` so they can be reused or reviewed later.
 - Review `git diff` and any new images. Commit and push those files to a branch for a pull request. A saved change is local until committed and pushed; it does not update a live site automatically.
 
 The panel does not edit page layout, category names, partner names, or technical product specifications. Those still require code review. Running `npm run build` builds only the public Next.js website; the panel server is never exposed as a public route.
