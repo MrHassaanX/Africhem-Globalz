@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { siteImage } from "@/lib/site-images";
 // CSS owns the deadline, so a failed hydration cannot leave a blocking intro.
 export const introScript = `try {
   var consent = localStorage.getItem("africhem-consent-v1") === "accepted";
@@ -15,5 +14,5 @@ try {
   }
 } catch {}`;
 export function Intro() {
-  return <div className="intro" aria-hidden="true"><div className="intro-light" /><div className="intro-content"><Image src={siteImage("brand-logo", "/africhem-logo.png")} alt="" width={1041} height={271} sizes="280px" /><p>SOURCING SIMPLIFIED.</p><span className="intro-rule" /></div></div>;
+  return <div className="intro" aria-hidden="true"><div className="intro-light" /><div className="intro-content"><Image src="/africhem-logo.png" alt="" width={1041} height={271} sizes="280px" /><p>SOURCING SIMPLIFIED.</p><span className="intro-rule" /></div></div>;
 }

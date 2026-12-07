@@ -22,7 +22,7 @@ const defaults = Object.fromEntries([...source.matchAll(/^  ("(?:[^"\\]|\\.)+"|[
   .map(match => [match[1].startsWith('"') ? JSON.parse(match[1]) : match[1], { description: JSON.parse(match[2]), image: ({ polymers: "/materials/mineral-crystal.webp", fuels: "/stock/industrial-tanks-sunset.webp", coatings: "/materials/chemical-transfer.webp", solvents: "/materials/liquid-glass.webp", industrial: "/materials/industrial-fluid.webp", transfer: "/materials/chemical-transfer.webp", refinery: "/stock/industrial-refinery.webp", port: "/stock/port-logistics.webp" })[match[3]] }]));
 if (names.length !== Object.keys(defaults).length) throw new Error("Could not load all product cards.");
 const imageSlots = JSON.parse(await readFile(imageSlotsFile, "utf8"));
-const validImage = path => typeof path === "string" && (/^\/(materials|stock|partners|operations|certifications|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path) || path === "/partners/nirva-energy.svg" || path === "/africhem-logo.png" || path === "/whatsapp-logo.png");
+const validImage = path => typeof path === "string" && /^\/(materials|stock|operations|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path);
 
 async function edits() { return JSON.parse(await readFile(editsFile, "utf8")); }
 function send(res, status, value) {
