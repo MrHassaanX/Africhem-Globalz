@@ -1,15 +1,166 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Africhem review panel</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#102a36;font:16px/1.5 Arial,sans-serif}header{background:#092330;color:#fff;padding:20px max(24px,calc((100vw - 1080px)/2))}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#b5cbd0}main{max-width:1080px;margin:28px auto;padding:0 24px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.toolbar button{background:#d9e6e7;color:#102a36}.toolbar button[aria-pressed=true]{background:#007c86;color:white}input,textarea,button{font:inherit}input,textarea{width:100%;padding:10px;border:1px solid #b9c9ce;background:#fff;color:#102a36}input[type=search]{max-width:370px}button{padding:10px 16px;border:0;background:#007c86;color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.restore{background:#d9e6e7;color:#102a36}.restore:disabled{cursor:default}.item{display:grid;grid-template-columns:180px 1fr;gap:18px;background:#fff;border:1px solid #d5dfe1;padding:16px;margin:0 0 14px}.item img{width:100%;aspect-ratio:1.5;object-fit:contain;background:#d8e3e4}.item h2{font-size:18px;margin:0 0 10px}.fields{display:grid;gap:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{font-size:13px;font-weight:700;display:grid;gap:4px}.row label{flex:1;min-width:220px}.upload{padding:8px;background:#e9f1f2;color:#17353e;cursor:pointer}.upload input{max-width:220px;border:0;padding:0;background:transparent}small{color:#526a72}#status{font-weight:700;min-height:1.5em}@media(max-width:620px){.item{grid-template-columns:1fr}.item img{max-width:300px}}
-</style></head><body><header><h1>Africhem review panel</h1><p>Local editing tool · saved changes appear in Git for review</p></header><main><nav class="toolbar" aria-label="Editor sections"><button id="images-tab" aria-pressed="true">Heroes and cards</button><button id="products-tab" aria-pressed="false">Product cards</button><input id="search" type="search" placeholder="Find an image or product" aria-label="Find an image or product"><span id="status" role="status"></span></nav><div id="items"></div></main>
-<script>
-const token='__PANEL_TOKEN__',items=document.querySelector('#items'),sitePort='__SITE_PORT__',status=document.querySelector('#status');let products=[],images=[],mode='images';
-async function load(){const [a,b]=await Promise.all([fetch('/api/products'),fetch('/api/images')]);products=(await a.json()).products;images=(await b.json()).images;render()}
-function element(tag,props={}){const node=document.createElement(tag);for(const [key,value] of Object.entries(props)){if(key==='text')node.textContent=value;else node[key]=value}return node}
-function render(){items.replaceChildren();document.querySelector('#images-tab').setAttribute('aria-pressed',mode==='images');document.querySelector('#products-tab').setAttribute('aria-pressed',mode==='products');const query=document.querySelector('#search').value.toLowerCase();const entries=mode==='images'?images:products;for(const entry of entries.filter(item=>(item.label??item.name).toLowerCase().includes(query))){const card=element('article',{className:'item'}),picture=element('img',{src:'/image'+entry.image,alt:''}),fields=element('div',{className:'fields'}),title=element('h2',{text:entry.label??entry.name}),path=element('input',{value:entry.image}),imageLabel=element('label',{text:'Image path'}),row=element('div',{className:'row'}),uploadLabel=element('label',{className:'upload',text:'Upload image'}),upload=element('input',{type:'file',accept:'image/png,image/jpeg,image/webp'}),save=element('button',{text:'Save changes'}),restore=element('button',{text:'Restore original image',type:'button',className:'restore'}),note=element('small',{text:'Image above shows the selected file. Save, then refresh the website preview.'});imageLabel.append(path);uploadLabel.append(upload);row.append(imageLabel,uploadLabel,save,restore);fields.append(title);let desc;if(mode==='products'){desc=element('textarea',{value:entry.description,rows:2});fields.append(desc)}else{const link=element('a',{href:'http://127.0.0.1:'+sitePort+entry.page,target:'_blank',rel:'noopener',text:'View page ↗'});fields.append(link)}fields.append(row,note);card.append(picture,fields);items.append(card);restore.disabled=entry.image===entry.defaultImage;
-path.addEventListener('input',()=>{picture.src='/image'+path.value;restore.disabled=path.value===entry.defaultImage});picture.addEventListener('error',()=>{picture.alt='Preview unavailable for this path'});picture.addEventListener('load',()=>{picture.alt=''});upload.addEventListener('change',async()=>{const file=upload.files[0];if(!file)return;status.textContent='Uploading…';try{const response=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':file.type,'x-panel-token':token},body:file});const data=await response.json();if(!response.ok)throw Error(data.error);path.value=data.image;picture.src='/image'+data.image;restore.disabled=false;status.textContent='Image uploaded. Save changes to use it.'}catch(error){status.textContent=error.message}});
-restore.addEventListener('click',async()=>{restore.disabled=true;status.textContent='Restoring original image…';try{const isImage=mode==='images';const response=await fetch(isImage?'/api/images':'/api/products',{method:'POST',headers:{'Content-Type':'application/json','x-panel-token':token},body:JSON.stringify(isImage?{key:entry.key,restoreImage:true}:{name:entry.name,restoreImage:true})});const data=await response.json();if(!response.ok)throw Error(data.error);entry.image=data.image;path.value=data.image;picture.src='/image'+data.image;if(desc){entry.description=data.description;desc.value=data.description}status.textContent=(entry.label??entry.name)+' original image restored. Refresh the website preview.'}catch(error){status.textContent=error.message}finally{restore.disabled=entry.image===entry.defaultImage}});
-save.addEventListener('click',async()=>{save.disabled=true;status.textContent='Saving…';try{const isImage=mode==='images';const response=await fetch(isImage?'/api/images':'/api/products',{method:'POST',headers:{'Content-Type':'application/json','x-panel-token':token},body:JSON.stringify(isImage?{key:entry.key,image:path.value}:{name:entry.name,description:desc.value,image:path.value})});const data=await response.json();if(!response.ok)throw Error(data.error);entry.image=path.value;restore.disabled=entry.image===entry.defaultImage;if(desc)entry.description=desc.value;status.textContent=(entry.label??entry.name)+' saved. Refresh the website preview.'}catch(error){status.textContent=error.message}finally{save.disabled=false}})}}
-document.querySelector('#search').addEventListener('input',render);for(const section of ['images','products'])document.querySelector('#'+section+'-tab').addEventListener('click',()=>{mode=section;render()});load().catch(error=>status.textContent=error.message);
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Africhem review panel</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#102a36;font:16px/1.5 Arial,sans-serif}
+    header{background:#092330;color:#fff;padding:20px max(24px,calc((100vw - 1080px)/2))}
+    header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#b5cbd0}
+    main{max-width:1080px;margin:28px auto;padding:0 24px}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+    .toolbar button{background:#d9e6e7;color:#102a36}.toolbar button[aria-pressed=true]{background:#007c86;color:white}
+    input,textarea,button{font:inherit}input,textarea{width:100%;padding:10px;border:1px solid #b9c9ce;background:#fff;color:#102a36}
+    input[type=search]{max-width:300px}button{padding:10px 16px;border:0;background:#007c86;color:#fff;cursor:pointer}
+    button:disabled{opacity:.55;cursor:default}.save-all{margin-left:auto;background:#f4ab24;color:#102a36;font-weight:700}
+    .restore{background:#d9e6e7;color:#102a36}.item{display:grid;grid-template-columns:180px 1fr;gap:18px;background:#fff;border:1px solid #d5dfe1;padding:16px;margin:0 0 14px}
+    .item img{width:100%;aspect-ratio:1.5;object-fit:cover;background:#d8e3e4}.item h2{font-size:18px;margin:0 0 10px}
+    .fields{display:grid;gap:10px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+    label{font-size:13px;font-weight:700;display:grid;gap:4px}.row label{flex:1;min-width:200px}
+    .upload{padding:8px;background:#e9f1f2;color:#17353e;cursor:pointer}.upload input{max-width:200px;border:0;padding:0;background:transparent}
+    small{color:#526a72}#status{font-weight:700;min-height:1.5em}@media(max-width:620px){.item{grid-template-columns:1fr}.item img{max-width:300px}.save-all{margin-left:0}}
+  </style>
+</head>
+<body>
+  <header><h1>Africhem review panel</h1><p>Local editing tool · saved changes appear in Git for review</p></header>
+  <main>
+    <nav class="toolbar" aria-label="Editor sections">
+      <button id="images-tab" aria-pressed="true">Heroes and cards</button>
+      <button id="products-tab" aria-pressed="false">Product cards</button>
+      <input id="search" type="search" placeholder="Find an image or product" aria-label="Find an image or product">
+      <button id="save-all" class="save-all" type="button" disabled>Save all changes</button>
+      <span id="status" role="status"></span>
+    </nav>
+    <div id="items"></div>
+  </main>
+  <script>
+    const token='__PANEL_TOKEN__';
+    const sitePort='__SITE_PORT__';
+    const items=document.querySelector('#items');
+    const status=document.querySelector('#status');
+    const saveAll=document.querySelector('#save-all');
+    let products=[],images=[],mode='images';
+
+    function element(tag,properties={}){
+      const node=document.createElement(tag);
+      for(const [key,value] of Object.entries(properties)){
+        if(key==='text')node.textContent=value;
+        else node[key]=value;
+      }
+      return node;
+    }
+    function changed(entry,isImage){
+      return entry.draftImage!==entry.image || (!isImage && (entry.draftName!==entry.displayName || entry.draftDescription!==entry.description));
+    }
+    function refreshSaveAll(){
+      saveAll.disabled=!images.some(entry=>changed(entry,true))&&!products.some(entry=>changed(entry,false));
+    }
+    function setStatus(message){status.textContent=message}
+    async function request(path,payload){
+      const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','x-panel-token':token},body:JSON.stringify(payload)});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||'Unable to save changes.');
+      return data;
+    }
+    async function load(){
+      const [productResponse,imageResponse]=await Promise.all([fetch('/api/products'),fetch('/api/images')]);
+      if(!productResponse.ok||!imageResponse.ok)throw Error('Unable to load the panel.');
+      products=(await productResponse.json()).products.map(item=>({...item,draftName:item.displayName,draftDescription:item.description,draftImage:item.image}));
+      images=(await imageResponse.json()).images.map(item=>({...item,draftImage:item.image}));
+      render();
+    }
+    function render(){
+      items.replaceChildren();
+      document.querySelector('#images-tab').setAttribute('aria-pressed',mode==='images');
+      document.querySelector('#products-tab').setAttribute('aria-pressed',mode==='products');
+      const query=document.querySelector('#search').value.toLowerCase();
+      const isImage=mode==='images';
+      const entries=isImage?images:products;
+      for(const entry of entries.filter(item=>(item.label??item.draftName).toLowerCase().includes(query))){
+        const card=element('article',{className:'item'});
+        const picture=element('img',{src:'/image'+entry.draftImage,alt:''});
+        const fields=element('div',{className:'fields'});
+        const title=element('h2',{text:entry.label??entry.name});
+        fields.append(title);
+        const page=element('a',{href:'http://127.0.0.1:'+sitePort+entry.page,target:'_blank',rel:'noopener',text:'View page ↗'});
+        fields.append(page);
+        if(!isImage){
+          const name=element('input',{value:entry.draftName,maxLength:90});
+          const nameLabel=element('label',{text:'Product name'});nameLabel.append(name);fields.append(nameLabel);
+          name.addEventListener('input',()=>{entry.draftName=name.value;refreshSaveAll()});
+          const description=element('textarea',{value:entry.draftDescription,rows:2,maxLength:300});
+          const descriptionLabel=element('label',{text:'Description'});descriptionLabel.append(description);fields.append(descriptionLabel);
+          description.addEventListener('input',()=>{entry.draftDescription=description.value;refreshSaveAll()});
+        }
+        const row=element('div',{className:'row'});
+        const path=element('input',{value:entry.draftImage});
+        const imageLabel=element('label',{text:'Image path'});imageLabel.append(path);
+        const uploadLabel=element('label',{className:'upload',text:'Upload image'});
+        const upload=element('input',{type:'file',accept:'image/png,image/jpeg,image/webp'});uploadLabel.append(upload);
+        const save=element('button',{text:'Save changes',type:'button'});
+        const restore=element('button',{text:'Restore original image',type:'button',className:'restore'});
+        const note=element('small',{text:'Images fill their page frames without distortion. Save, then refresh the website preview.'});
+        row.append(imageLabel,uploadLabel,save,restore);fields.append(row,note);
+        card.append(picture,fields);items.append(card);
+        restore.disabled=entry.draftImage===entry.defaultImage;
+        path.addEventListener('input',()=>{
+          entry.draftImage=path.value;picture.src='/image'+path.value;
+          restore.disabled=path.value===entry.defaultImage;refreshSaveAll();
+        });
+        picture.addEventListener('error',()=>{picture.alt='Preview unavailable for this path'});
+        picture.addEventListener('load',()=>{picture.alt=''});
+        upload.addEventListener('change',async()=>{
+          const file=upload.files[0];if(!file)return;
+          setStatus('Uploading…');
+          try{
+            const response=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':file.type,'x-panel-token':token},body:file});
+            const data=await response.json();if(!response.ok)throw Error(data.error);
+            entry.draftImage=data.image;path.value=data.image;picture.src='/image'+data.image;
+            restore.disabled=false;refreshSaveAll();setStatus('Image uploaded. Save changes to use it.');
+          }catch(error){setStatus(error.message)}
+        });
+        save.addEventListener('click',async()=>{
+          save.disabled=true;setStatus('Saving…');
+          try{
+            const payload=isImage?{key:entry.key,image:entry.draftImage}:{name:entry.name,displayName:entry.draftName,description:entry.draftDescription,image:entry.draftImage};
+            await request(isImage?'/api/images':'/api/products',payload);
+            entry.image=entry.draftImage;
+            if(!isImage){entry.displayName=entry.draftName.trim();entry.description=entry.draftDescription.trim();entry.draftName=entry.displayName;entry.draftDescription=entry.description;title.textContent=entry.displayName}
+            restore.disabled=entry.image===entry.defaultImage;refreshSaveAll();
+            setStatus((entry.label??entry.displayName)+' saved. Refresh the website preview.');
+          }catch(error){setStatus(error.message)}finally{save.disabled=false}
+        });
+        restore.addEventListener('click',async()=>{
+          restore.disabled=true;setStatus('Restoring original image…');
+          try{
+            await request(isImage?'/api/images':'/api/products',isImage?{key:entry.key,restoreImage:true}:{name:entry.name,restoreImage:true});
+            entry.image=entry.defaultImage;entry.draftImage=entry.defaultImage;
+            path.value=entry.defaultImage;picture.src='/image'+entry.defaultImage;
+            refreshSaveAll();setStatus((entry.label??entry.displayName)+' original image restored. Refresh the website preview.');
+          }catch(error){restore.disabled=false;setStatus(error.message)}
+        });
+      }
+      refreshSaveAll();
+    }
+    document.querySelector('#search').addEventListener('input',render);
+    for(const section of ['images','products'])document.querySelector('#'+section+'-tab').addEventListener('click',()=>{mode=section;render()});
+    saveAll.addEventListener('click',async()=>{
+      const changedImages=images.filter(entry=>changed(entry,true));
+      const changedProducts=products.filter(entry=>changed(entry,false));
+      if(!changedImages.length&&!changedProducts.length)return;
+      saveAll.disabled=true;setStatus('Saving all changes…');
+      try{
+        await request('/api/save-all',{
+          images:changedImages.map(entry=>({key:entry.key,image:entry.draftImage})),
+          products:changedProducts.map(entry=>({name:entry.name,displayName:entry.draftName,description:entry.draftDescription,image:entry.draftImage}))
+        });
+        for(const entry of changedImages)entry.image=entry.draftImage;
+        for(const entry of changedProducts){entry.image=entry.draftImage;entry.displayName=entry.draftName.trim();entry.description=entry.draftDescription.trim();entry.draftName=entry.displayName;entry.draftDescription=entry.description}
+        render();setStatus('All changes saved. Refresh the website preview.');
+      }catch(error){setStatus(error.message);refreshSaveAll()}
+    });
+    load().catch(error=>setStatus(error.message));
+  </script>
+</body>
+</html>

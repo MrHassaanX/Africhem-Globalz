@@ -65,14 +65,15 @@ export default async function FamilyPage({ params }: FamilyPageProps) {
           </h2>
           {products.length ? (
             <ul className="product-item-grid" role="list">
-              {products.map(({ name, detail }) => {
+              {products.map(({ name, detail }, index) => {
                 const presentation = productPresentations[name];
-                return <li key={name} className="product-item-card">
+                const displayName = presentation?.displayName ?? name;
+                return <li key={name} id={`product-${index + 1}`} className="product-item-card">
                   <div className="product-item-image">
                     <Image src={presentation?.image ?? category.image} alt="" fill sizes="(max-width: 599px) 92vw, (max-width: 999px) 45vw, 400px" />
                   </div>
                   <div className="product-item-copy">
-                    {detail ? <Link href={`/products/${detail.family}/${detail.slug}`}>{name}<span aria-hidden="true">→</span></Link> : <h3>{name}</h3>}
+                    {detail ? <Link href={`/products/${detail.family}/${detail.slug}`}>{displayName}<span aria-hidden="true">→</span></Link> : <h3>{displayName}</h3>}
                     <p>{presentation?.description ?? `Discuss specifications and sourcing options for ${name}.`}</p>
                   </div>
                 </li>;

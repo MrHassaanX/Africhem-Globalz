@@ -34,7 +34,7 @@ Open the [website](http://localhost:3101/) or the [review panel](http://127.0.0.
 
 ### Local image and product review panel
 
-To run the website and local review panel together, use `npm run dev:review`. Open the [website](http://localhost:3101/) and [panel](http://127.0.0.1:3182/); press `Ctrl+C` to stop both. See the [review panel instructions](tools/review-panel/README.md) for editing and custom ports. Saved edits are files in your checkout and must be committed for others to see them. The panel does not run in the public Vercel site.
+To run the website and local review panel together, use `npm run dev:review`. Open the [website](http://localhost:3101/) and [panel](http://127.0.0.1:3182/); press `Ctrl+C` to stop both. The panel edits hero and card images plus product display names, descriptions and images. See the [review panel instructions](tools/review-panel/README.md) for editing and custom ports. Saved edits are files in your checkout and must be committed for others to see them. The panel does not run in the public Vercel site.
 
 ### Environment Setup
 Environment settings are configured via `.env` files:
