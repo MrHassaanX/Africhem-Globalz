@@ -1,6 +1,6 @@
 # Supplied partner assets — 3 December 2026
 
-Baseline: 45eee8d. Shared collection: lib/partners.ts. Both home and other-businesses render all ten partners, including Doric and RIC, without links. Stable partner IDs preserve review-panel slots across filename changes. No tools changes.
+Baseline: 45eee8d. Shared collection: lib/partners.ts. Both home and other-businesses render all ten partners, including Doric and RIC, without links. Partner logos are outside the local review panel.
 
 ## Asset provenance and processing
 
@@ -19,7 +19,7 @@ Sources: C:/Users/khanz/OneDrive/Desktop. PNG processing used sharp extraction o
 | 10.png | Doric | 186×120 | 158×108 | 140 |
 | 11.png | RIC | 881×687 | 812×458 | 150 |
 
-Object-fit contain and the shared 96–120px height cap further constrain actual visible widths. PNGs and SVG are served directly with unoptimized to avoid lossy re-encoding and preserve original colors/transparency. Existing WebP files remain available for historical references but are not collection defaults.
+Object-fit contain and the shared 96–120px height cap further constrain actual visible widths. PNGs and SVG are served directly with unoptimized to avoid lossy re-encoding and preserve original colors/transparency. Superseded WebP copies were removed; Git history retains them.
 
 ## Theme and asset limitations
 
@@ -31,7 +31,7 @@ Request a higher-resolution transparent official Doric source (current 158px cro
 
 ## Verification and handoff
 
-Passed: npm run lint, npx tsc --noEmit, git diff --check; raw crop equality and alpha checks for all PNGs; byte equality for SVG. Shared collection and slots include ten unique IDs and ten existing assets. Partner markup remains noninteractive.
+Passed: npm run lint, npx tsc --noEmit, git diff --check; raw crop equality and alpha checks for all PNGs; byte equality for SVG. The shared collection includes ten unique IDs and ten existing assets. Partner markup remains noninteractive.
 
 Own next build was interrupted on coordinator request to release the build lock; no successful build claimed. Coordinator owns final unified build and rendered light/dark, responsive, and theme-switch QA. Browser CLI launch failed; fallback browser launched but development server 3100 refused connections. No updated rendered screenshots are claimed. Coordinator has baseline light/dark screenshots and server 3193. Final dark-mode appearance remains a required central review.
 

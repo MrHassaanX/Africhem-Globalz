@@ -1,5 +1,7 @@
 # Image quality and video integration — 3 December 2026
 
+Historical audit: the branded `public/operations/*.webp` paths below describe the assets delivered at that time. They were subsequently replaced by the cleaned versions documented in `docs/image-branding-edits-2026-12-03.md` and removed from the working tree; Git history retains the originals.
+
 ## Scope and baseline
 
 Baseline: `45eee8de947c75ed2d0941e269e5b5c81dbffa7b`, current branch `refinement/client-feedback-dec03`. Read the complete attached client brief and installed Next 16.3.7 image guide before implementation. No branch switch, push, production deployment, partner-page edit or Global Reach edit in this scope. Concurrent integration changes are excluded from this commit.

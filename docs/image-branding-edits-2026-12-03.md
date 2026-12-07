@@ -1,6 +1,6 @@
 # Website image branding edits
 
-User requested removal of Nirva branding from the supplied video stills. Built-in image generation editing was used; original assets remain available in Git and new `-clean.webp` siblings are used by the public pages.
+User requested removal of Nirva branding from the supplied video stills. Built-in image generation editing was used; original branded assets remain available in Git history, and the `-clean.webp` versions are used by the public pages.
 
 Prompt set: remove only the upper-right Nirva watermark and Nirva names/logos on vehicles; reconstruct matching sky, scene texture or plain white tanker paint. Preserve composition, people, equipment, lighting, colors, safety markings and photographic framing. No added branding or ownership claims.
 
