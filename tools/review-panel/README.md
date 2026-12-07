@@ -5,9 +5,10 @@ The panel is a separate Node.js process bound to `127.0.0.1`. It is not a Next.j
 ## Start it
 
 1. Pull the latest branch and run `npm ci` if this is your first time.
-2. Start the website with `npm run dev -- --hostname 127.0.0.1 --port 3101`.
-3. In a second terminal, start the panel with `npm run review-panel`.
-4. Open the [website](http://127.0.0.1:3101/) and [panel](http://127.0.0.1:3182/). Each collaborator runs their own copy; these localhost links are not shared public links. Set `REVIEW_SITE_PORT` when the website uses a different port; `REVIEW_PANEL_PORT` changes the panel port.
+2. Run `npm run dev:review`. One terminal starts both servers; press `Ctrl+C` to stop both.
+3. Open the [website](http://localhost:3101/) and [panel](http://127.0.0.1:3182/). Each collaborator runs their own copy; these localhost links are not shared public links.
+
+If the default ports are taken, set `REVIEW_SITE_PORT` and `REVIEW_PANEL_PORT` before running the command. The panel's links will use the chosen website port.
 
 ## Edit and review
 
