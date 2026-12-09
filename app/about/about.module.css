@@ -59,6 +59,7 @@
 }
 
 .certification {
+  --cert-surface: var(--surface-page);
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
   align-items: center;
@@ -85,19 +86,35 @@
 
 .certificationImage {
   position: relative;
-  aspect-ratio: 2.8;
+  aspect-ratio: 3.44;
   overflow: hidden;
   background: transparent;
 }
 
 .certificationImage img {
-  object-fit: contain;
+  position: absolute;
+  width: 130%;
+  height: auto;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3% 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3% 97%, transparent);
+}
+
+.certificationImage::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20px;
+  background: linear-gradient(to bottom, transparent, var(--cert-surface) 65%);
+  content: "";
+  pointer-events: none;
 }
 
 :global([data-theme="dark"]) .certification {
+  --cert-surface: #e9eff0;
   background: #e9eff0;
   color: #102a36;
 }

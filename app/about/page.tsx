@@ -54,7 +54,7 @@ export default function AboutPage() {
         </div>
         <figure className={styles.certificationMedia}>
           <div className={styles.certificationImage}>
-            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" fill sizes="(max-width: 799px) 92vw, 540px" />
+            <Image src="/certifications/africhem-iso-9001.jpeg" alt="Africhem Globalz ISO 9001:2015 certification marks" width={1280} height={487} sizes="(max-width: 799px) 120vw, 700px" />
           </div>
           <figcaption>Quality management certification</figcaption>
         </figure>

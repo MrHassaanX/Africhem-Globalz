@@ -16,11 +16,11 @@
     button:disabled{opacity:.55;cursor:default}.save-all{margin-left:auto;background:#f4ab24;color:#102a36;font-weight:700}
     .restore{background:#d9e6e7;color:#102a36}.item{display:grid;grid-template-columns:180px 1fr;gap:18px;background:#fff;border:1px solid #d5dfe1;padding:16px;margin:0 0 14px}.item--text{display:block}
     .item img{width:100%;aspect-ratio:1.5;object-fit:cover;background:#d8e3e4}.item h2{font-size:18px;margin:0 0 10px}
-    .position-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.position-controls input{padding:0;accent-color:#007c86}.position-controls output{font-weight:400;color:#526a72}
+    .crop-dialog{width:min(92vw,840px);max-height:92vh;overflow:auto;border:0;padding:0;background:#f7f9f9;color:#102a36;box-shadow:0 25px 90px #0006}.crop-dialog::backdrop{background:#071923bd}.crop-inner{padding:clamp(16px,3vw,28px)}.crop-inner h2{margin:0 0 4px;font-size:22px}.crop-inner p{margin:0 0 16px;color:#526a72}.crop-frame{display:flex;align-items:center;justify-content:center;min-width:0;min-height:240px;background:#dce6e8;overflow:hidden}.crop-frame canvas{display:block;max-width:100%;height:auto;touch-action:none;cursor:grab}.crop-frame canvas:active{cursor:grabbing}.crop-actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:16px}.crop-actions label{flex:1;min-width:180px}.crop-actions input{padding:0;accent-color:#007c86}.crop-actions .secondary{background:#d9e6e7;color:#102a36}
     .fields{display:grid;gap:10px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
     label{font-size:13px;font-weight:700;display:grid;gap:4px}.row label{flex:1;min-width:200px}
     .upload{padding:8px;background:#e9f1f2;color:#17353e;cursor:pointer}.upload input{max-width:200px;border:0;padding:0;background:transparent}
-    small{color:#526a72}#status{font-weight:700;min-height:1.5em}@media(max-width:620px){.item{grid-template-columns:1fr}.item img{max-width:300px}.position-controls{grid-template-columns:1fr}.save-all{margin-left:0}}
+    small{color:#526a72}#status{font-weight:700;min-height:1.5em}@media(max-width:620px){.item{grid-template-columns:1fr}.item img{max-width:300px}.save-all{margin-left:0}}
   </style>
 </head>
 <body>
@@ -35,13 +35,90 @@
     </nav>
     <div id="items"></div>
   </main>
+  <dialog id="crop-dialog" class="crop-dialog" aria-labelledby="crop-title">
+    <div class="crop-inner">
+      <h2 id="crop-title">Adjust image</h2>
+      <p>Drag the image to choose what shows, then zoom if needed. The preview frame is the saved crop.</p>
+      <div class="crop-frame"><canvas id="crop-canvas" width="800" height="450" role="img" aria-label="Image crop preview; drag to reposition"></canvas></div>
+      <div class="crop-actions">
+        <label>Zoom <input id="crop-zoom" type="range" min="1" max="3" value="1" step="0.01"></label>
+        <button id="crop-reset" type="button" class="secondary">Reset</button>
+        <button id="crop-cancel" type="button" class="secondary">Cancel</button>
+        <button id="crop-done" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
   <script>
     const token='__PANEL_TOKEN__';
     const sitePort='__SITE_PORT__';
     const items=document.querySelector('#items');
     const status=document.querySelector('#status');
     const saveAll=document.querySelector('#save-all');
+    const cropDialog=document.querySelector('#crop-dialog');
+    const cropCanvas=document.querySelector('#crop-canvas');
+    const cropZoom=document.querySelector('#crop-zoom');
+    let cropState=null;
     let products=[],images=[],mode='images';
+
+    function cropRatio(entry,isImage){
+      return isImage?(entry.key==='home-hero'?1.25:entry.key.endsWith('-hero')?1.78:entry.key.startsWith('business-')?1.8:2):entry.imagePage?1.5:2.3;
+    }
+    function drawCrop(canvas=cropCanvas){
+      if(!cropState)return;
+      const {bitmap,zoom}=cropState,ctx=canvas.getContext('2d');
+      const scale=Math.max(canvas.width/bitmap.width,canvas.height/bitmap.height)*zoom;
+      const width=bitmap.width*scale,height=bitmap.height*scale;
+      const limitX=Math.max(0,(width-canvas.width)/2),limitY=Math.max(0,(height-canvas.height)/2);
+      cropState.x=Math.max(-limitX,Math.min(limitX,cropState.x));
+      cropState.y=Math.max(-limitY,Math.min(limitY,cropState.y));
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(bitmap,(canvas.width-width)/2+cropState.x,(canvas.height-height)/2+cropState.y,width,height);
+    }
+    async function openCrop(source,entry,isImage,onDone){
+      try{
+        const blob=source instanceof Blob?source:await fetch('/image'+source).then(response=>{if(!response.ok)throw Error('Image unavailable.');return response.blob()});
+        const bitmap=await createImageBitmap(blob);
+        cropCanvas.width=800;cropCanvas.height=Math.round(800/cropRatio(entry,isImage));
+        cropCanvas.style.width=Math.floor(Math.min(800,window.innerWidth*.78,window.innerHeight*.52*cropRatio(entry,isImage)))+'px';
+        cropState={bitmap,zoom:1,x:0,y:0,onDone};cropZoom.value='1';drawCrop();cropDialog.showModal();
+      }catch(error){setStatus(error.message)}
+    }
+    cropCanvas.addEventListener('pointerdown',event=>{
+      if(!cropState)return;
+      cropCanvas.setPointerCapture(event.pointerId);
+      cropState.dragX=event.clientX;cropState.dragY=event.clientY;
+    });
+    cropCanvas.addEventListener('pointermove',event=>{
+      if(!cropState||cropState.dragX===undefined)return;
+      const box=cropCanvas.getBoundingClientRect();
+      cropState.x+=(event.clientX-cropState.dragX)*cropCanvas.width/box.width;
+      cropState.y+=(event.clientY-cropState.dragY)*cropCanvas.height/box.height;
+      cropState.dragX=event.clientX;cropState.dragY=event.clientY;drawCrop();
+    });
+    for(const eventName of ['pointerup','pointercancel'])cropCanvas.addEventListener(eventName,()=>{if(cropState){delete cropState.dragX;delete cropState.dragY}});
+    cropZoom.addEventListener('input',()=>{if(cropState){cropState.zoom=Number(cropZoom.value);drawCrop()}});
+    document.querySelector('#crop-reset').addEventListener('click',()=>{if(cropState){cropState.zoom=1;cropState.x=0;cropState.y=0;cropZoom.value='1';drawCrop()}});
+    function closeCrop(){cropDialog.close();cropState?.bitmap.close();cropState=null}
+    document.querySelector('#crop-cancel').addEventListener('click',closeCrop);
+    cropDialog.addEventListener('cancel',event=>{event.preventDefault();closeCrop()});
+    document.querySelector('#crop-done').addEventListener('click',async()=>{
+      if(!cropState)return;
+      const done=document.querySelector('#crop-done');done.disabled=true;
+      try{
+        const output=document.createElement('canvas');
+        output.width=Math.min(1600,Math.max(800,cropState.bitmap.width));
+        output.height=Math.round(output.width*cropCanvas.height/cropCanvas.width);
+        const oldWidth=cropCanvas.width,oldHeight=cropCanvas.height,oldX=cropState.x,oldY=cropState.y;
+        cropState.x*=output.width/oldWidth;cropState.y*=output.height/oldHeight;
+        drawCrop(output);
+        cropState.x=oldX;cropState.y=oldY;
+        const blob=await new Promise(resolve=>output.toBlob(resolve,'image/webp',0.88));
+        if(!blob)throw Error('Unable to prepare the cropped image.');
+        const response=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'image/webp','x-panel-token':token},body:blob});
+        const data=await response.json();if(!response.ok)throw Error(data.error||'Unable to upload crop.');
+        cropState.onDone(data.image);closeCrop();setStatus('Crop ready. Save changes to use it on the website.');
+      }catch(error){setStatus(error.message)}finally{done.disabled=false}
+    });
 
     function element(tag,properties={}){
       const node=document.createElement(tag);
@@ -82,7 +159,7 @@
         const card=element('article',{className:!isImage&&!entry.imageVisible?'item item--text':'item'});
         const picture=element('img',{src:'/image'+entry.draftImage,alt:''});
         picture.style.objectPosition=entry.draftPosition;
-        picture.style.aspectRatio=isImage?(entry.key==='home-hero'?'1.25':entry.key.endsWith('-hero')?'1.78':entry.key.startsWith('business-')?'1.8':'2'):'2.3';
+        picture.style.aspectRatio=String(cropRatio(entry,isImage));
         const fields=element('div',{className:'fields'});
         const title=element('h2',{text:entry.label??entry.name});
         fields.append(title);
@@ -102,23 +179,11 @@
         const imageLabel=element('label',{text:'Image path'});imageLabel.append(path);
         const uploadLabel=element('label',{className:'upload',text:'Upload image'});
         const upload=element('input',{type:'file',accept:'image/png,image/jpeg,image/webp'});uploadLabel.append(upload);
+        const adjust=element('button',{text:'Adjust image',type:'button',className:'restore'});
         const save=element('button',{text:'Save changes',type:'button'});
         const restore=element('button',{text:'Restore original image',type:'button',className:'restore'});
-        const controls=element('div',{className:'position-controls'});
-        const [initialX,initialY]=entry.draftPosition.split(' ').map(value=>Number.parseInt(value,10));
-        for(const [axis,initial] of [['Horizontal',initialX],['Vertical',initialY]]){
-          const slider=element('input',{type:'range',min:0,max:100,step:1,value:initial});
-          const value=element('output',{text:initial+'%'});
-          const label=element('label',{text:axis+' position'});label.append(slider,value);controls.append(label);
-          slider.addEventListener('input',()=>{
-            value.textContent=slider.value+'%';
-            const [x,y]=entry.draftPosition.split(' ').map(part=>Number.parseInt(part,10));
-            entry.draftPosition=(axis==='Horizontal'?slider.value:x)+'% '+(axis==='Vertical'?slider.value:y)+'%';
-            picture.style.objectPosition=entry.draftPosition;refreshSaveAll();
-          });
-        }
-        const note=element('small',{text:'Move the image inside its frame to choose the visible area. Save, then refresh the website preview. Some pages use a different frame shape.'});
-        if(isImage||entry.imageVisible){row.append(imageLabel,uploadLabel,save,restore);fields.append(row,controls,note);card.append(picture,fields)}
+        const note=element('small',{text:'Upload or adjust an image to open the crop window. Click Done, then Save changes to update the website.'});
+        if(isImage||entry.imageVisible){row.append(imageLabel,uploadLabel,adjust,save,restore);fields.append(row,note);card.append(picture,fields)}
         else{row.append(save);fields.append(element('small',{text:'This solvent card has no image on the website.'}),row);card.append(fields)}
         items.append(card);
         restore.disabled=entry.draftImage===entry.defaultImage;
@@ -128,16 +193,15 @@
         });
         picture.addEventListener('error',()=>{picture.alt='Preview unavailable for this path'});
         picture.addEventListener('load',()=>{picture.alt=''});
+        const applyCrop=image=>{
+          entry.draftImage=image;entry.draftPosition='50% 50%';path.value=image;picture.src='/image'+image;picture.style.objectPosition=entry.draftPosition;
+          restore.disabled=false;refreshSaveAll();
+        };
         upload.addEventListener('change',async()=>{
           const file=upload.files[0];if(!file)return;
-          setStatus('Uploading…');
-          try{
-            const response=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':file.type,'x-panel-token':token},body:file});
-            const data=await response.json();if(!response.ok)throw Error(data.error);
-            entry.draftImage=data.image;path.value=data.image;picture.src='/image'+data.image;
-            restore.disabled=false;refreshSaveAll();setStatus('Image uploaded. Save changes to use it.');
-          }catch(error){setStatus(error.message)}
+          await openCrop(file,entry,isImage,applyCrop);upload.value='';
         });
+        adjust.addEventListener('click',()=>openCrop(entry.draftImage,entry,isImage,applyCrop));
         save.addEventListener('click',async()=>{
           save.disabled=true;setStatus('Saving…');
           try{

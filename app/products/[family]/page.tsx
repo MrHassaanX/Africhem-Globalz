@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { QuoteLink } from "@/components/QuoteLink";
+import { QuoteLink, quoteHref } from "@/components/QuoteLink";
 import { chemicalProducts } from "@/lib/chemical-catalogue";
 import { siteImagePosition } from "@/lib/site-images";
 import { getProductCategory, productCategorySlugs } from "../catalogue";
@@ -71,12 +71,14 @@ export default async function FamilyPage({ params }: FamilyPageProps) {
                 const presentation = productPresentations[name];
                 const displayName = presentation?.displayName ?? name;
                 return <li key={name} id={`product-${index + 1}`} className="product-item-card">
-                  {imageFreeProducts ? <span className="product-item-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span> : <div className="product-item-image">
+                  {imageFreeProducts ? <div className="product-item-topline"><span className="product-item-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><span className="product-item-kind">{category.name}</span></div> : <div className="product-item-image">
                     <Image src={presentation?.image ?? category.image} alt="" fill sizes="(max-width: 599px) 92vw, (max-width: 999px) 45vw, 400px" style={{ objectPosition: presentation?.position ?? "50% 50%" }} />
                   </div>}
                   <div className="product-item-copy">
-                    {detail ? <Link href={`/products/${detail.family}/${detail.slug}`}>{displayName}<span aria-hidden="true">→</span></Link> : <h3>{displayName}</h3>}
+                    {!imageFreeProducts && <span className="product-item-kind">{category.name}</span>}
+                    <h3>{displayName}</h3>
                     <p>{presentation?.description ?? `Discuss specifications and sourcing options for ${name}.`}</p>
+                    <Link className="product-item-action" href={detail ? `/products/${detail.family}/${detail.slug}` : quoteHref(category.quoteCategory, name)}>{detail ? "View product" : "Enquire about product"}<span aria-hidden="true">↗</span></Link>
                   </div>
                 </li>;
               })}
