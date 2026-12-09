@@ -105,16 +105,15 @@
 }
 
 .home-proof {
-  background: var(--surface-muted);
-  border-block: 1px solid var(--line);
+  background: var(--surface-page);
 }
 
 .home-proof ul {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px 24px;
+  gap: clamp(12px, 1.5vw, 20px);
   margin-block: 0;
-  padding-block: 24px;
+  padding-block: clamp(20px, 3vw, 36px);
   list-style: none;
 }
 
@@ -125,7 +124,18 @@
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
+  min-height: 104px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-warm);
+  box-shadow: 0 8px 26px rgb(16 46 64 / 5%);
 }
+
+.home-proof li:nth-child(2) { background: var(--surface-cool); transform: translateY(12px); }
+.home-proof li:nth-child(3) { background: var(--surface-muted); }
+.home-proof li:nth-child(4) { background: var(--surface-warm); transform: translateY(12px); }
+.home-proof li .home-icon { width: 36px; height: 36px; }
 
 .home-icon { display: block; flex: none; width: 32px; height: 32px; color: var(--home-accent); }
 
@@ -187,6 +197,31 @@
   border: 1px solid var(--line);
 }
 .home-page .category-grid-card:hover { border-color: var(--home-accent); }
+
+.home-page .category-grid-card--text {
+  justify-content: flex-end;
+  min-height: 100%;
+  border-color: var(--home-accent);
+  background: linear-gradient(145deg, var(--surface-cool), var(--surface-page) 72%);
+}
+
+.home-page .category-grid-card--text::before {
+  content: "SOURCING SUPPORT";
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 40px;
+  margin: 26px 26px 0;
+  padding: 0 14px;
+  border: 1px solid var(--home-accent);
+  border-radius: 999px;
+  color: var(--home-link);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.home-page .category-grid-card--text .category-grid-content { justify-content: flex-end; }
 
 .home-page .category-grid-art, .home-business-image {
   position: relative;
@@ -329,6 +364,7 @@
 
 @media (max-width: 767px) {
   .home-proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-proof li:nth-child(even) { transform: translateY(8px); }
 }
 
 @media (max-width: 599px) {

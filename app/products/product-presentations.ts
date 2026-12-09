@@ -1,4 +1,4 @@
-type ProductPresentation = { description: string; image: string; displayName?: string };
+type ProductPresentation = { description: string; image: string; displayName?: string; position?: string };
 import reviewEdits from "./review-edits.json";
 
 const polymers = "/materials/mineral-crystal.webp";

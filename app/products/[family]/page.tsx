@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuoteLink } from "@/components/QuoteLink";
 import { chemicalProducts } from "@/lib/chemical-catalogue";
+import { siteImagePosition } from "@/lib/site-images";
 import { getProductCategory, productCategorySlugs } from "../catalogue";
 import { productPresentations } from "../product-presentations";
 import "../personal-products.css";
@@ -37,6 +38,7 @@ export default async function FamilyPage({ params }: FamilyPageProps) {
       : product.family === family,
   );
   const customSourcing = family === "custom-sourcing";
+  const imageFreeProducts = family === "solvents" || family === "thinners-and-white-spirit";
 
   const products = category.products.map(name => ({
     name,
@@ -54,7 +56,7 @@ export default async function FamilyPage({ params }: FamilyPageProps) {
           <QuoteLink category={category.quoteCategory} />
         </div>
         <div className="category-hero-image">
-          <Image src={category.image} alt="" fill sizes="(max-width: 767px) 92vw, (max-width: 1440px) 40vw, 540px" />
+          <Image src={category.image} alt="" fill sizes="(max-width: 767px) 92vw, (max-width: 1440px) 40vw, 540px" style={{ objectPosition: siteImagePosition(`category-${family}`) }} />
         </div>
       </header>
 
@@ -64,14 +66,14 @@ export default async function FamilyPage({ params }: FamilyPageProps) {
             {products.length ? "Products in this category" : customSourcing ? "Can't find your product?" : "Share your requirements"}
           </h2>
           {products.length ? (
-            <ul className="product-item-grid" role="list">
+            <ul className={`product-item-grid${imageFreeProducts ? " product-item-grid--solvents" : ""}`} role="list">
               {products.map(({ name, detail }, index) => {
                 const presentation = productPresentations[name];
                 const displayName = presentation?.displayName ?? name;
                 return <li key={name} id={`product-${index + 1}`} className="product-item-card">
-                  <div className="product-item-image">
-                    <Image src={presentation?.image ?? category.image} alt="" fill sizes="(max-width: 599px) 92vw, (max-width: 999px) 45vw, 400px" />
-                  </div>
+                  {imageFreeProducts ? <span className="product-item-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span> : <div className="product-item-image">
+                    <Image src={presentation?.image ?? category.image} alt="" fill sizes="(max-width: 599px) 92vw, (max-width: 999px) 45vw, 400px" style={{ objectPosition: presentation?.position ?? "50% 50%" }} />
+                  </div>}
                   <div className="product-item-copy">
                     {detail ? <Link href={`/products/${detail.family}/${detail.slug}`}>{displayName}<span aria-hidden="true">→</span></Link> : <h3>{displayName}</h3>}
                     <p>{presentation?.description ?? `Discuss specifications and sourcing options for ${name}.`}</p>

@@ -8,6 +8,7 @@ import { otherBusinesses } from "@/lib/businesses";
 import { partnerLogos } from "@/lib/partners";
 import { clientContent } from "@/lib/content/company";
 import { HomeIcon, type HomeIconName } from "./HomeIcon";
+import { siteImagePosition } from "@/lib/site-images";
 import "@/app/home.css";
 
 const proofIcons: Record<string, HomeIconName> = {
@@ -78,7 +79,7 @@ export function HomePage() {
               <li key={business.slug}>
                 <Link href={`/other-businesses#${business.slug}`}>
                   <div className="home-business-image">
-                    <Image src={business.image} alt="" fill sizes="(max-width: 899px) 46vw, (max-width: 1440px) 23vw, 320px" />
+                    <Image src={business.image} alt="" fill sizes="(max-width: 899px) 46vw, (max-width: 1440px) 23vw, 320px" style={{ objectPosition: siteImagePosition(`business-${business.slug}`) }} />
                   </div>
                   <span className="home-business-name">{business.name}<span aria-hidden="true">→</span></span>
                 </Link>

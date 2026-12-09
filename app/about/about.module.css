@@ -51,26 +51,11 @@
   object-fit: cover;
 }
 
-.highlights,
 .steps,
 .values {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 18px clamp(16px, 2vw, 26px);
-  font-weight: 650;
-}
-
-.highlights li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .certification {
@@ -80,6 +65,7 @@
   gap: var(--about-gap);
   padding-block: clamp(28px, 4vw, 48px);
   border-bottom: 1px solid var(--line);
+  background: var(--surface-page);
 }
 
 .certificationCopy h2 {
@@ -99,14 +85,25 @@
 
 .certificationImage {
   position: relative;
-  aspect-ratio: 3.15;
+  aspect-ratio: 2.8;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: #fff;
-  box-shadow: 0 10px 32px #102e4014;
+  background: transparent;
 }
 
-.certificationImage img { object-fit: contain; }
+.certificationImage img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+}
+
+:global([data-theme="dark"]) .certification {
+  background: #e9eff0;
+  color: #102a36;
+}
+
+:global([data-theme="dark"]) .certificationCopy > p:last-child,
+:global([data-theme="dark"]) .certificationMedia figcaption { color: #526770; }
 
 .certificationMedia figcaption {
   margin-top: 8px;
@@ -120,10 +117,6 @@
   height: 24px;
   flex: none;
   color: var(--cyan);
-}
-
-.highlights svg:global(.home-icon) {
-  color: #8fd3df;
 }
 
 .story,

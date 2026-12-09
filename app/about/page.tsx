@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { siteImage } from "@/lib/site-images";
+import { siteImage, siteImagePosition } from "@/lib/site-images";
 import { clientContent } from "@/lib/content/company";
 import { companyIdentity, founderProfile } from "@/lib/verified-content";
 import { QuoteLink } from "@/components/QuoteLink";
@@ -13,12 +13,6 @@ export const metadata: Metadata = {
   description: "Learn about Africhem Globalz, our sourcing approach, client-first principle and international business relationships.",
   alternates: { canonical: "/about" },
 };
-
-const highlights = [
-  { icon: "document", text: "10+ years in trade" },
-  { icon: "globe", text: "7 strategic markets" },
-  { icon: "person", text: "Direct access to decision makers" },
-] as const;
 
 const sourcingSteps = [
   { title: "Understand the requirement", text: "We start with your material, specifications, quantity, destination and business objectives." },
@@ -47,13 +41,8 @@ export default function AboutPage() {
         </div>
         <div className={styles.heroMedia}>
           <div className={styles.heroImage}>
-            <Image src={siteImage("about-hero", "/stock/port-logistics.webp")} alt="" fill sizes="(max-width: 799px) 92vw, (max-width: 1600px) 46vw, 680px" fetchPriority="high" />
+            <Image src={siteImage("about-hero", "/stock/port-logistics.webp")} alt="" fill sizes="(max-width: 799px) 92vw, (max-width: 1600px) 46vw, 680px" fetchPriority="high" style={{ objectPosition: siteImagePosition("about-hero") }} />
           </div>
-          <ul className={styles.highlights} role="list">
-            {highlights.map(({ icon, text }) => (
-              <li key={text}><HomeIcon name={icon} />{text}</li>
-            ))}
-          </ul>
         </div>
       </header>
 
