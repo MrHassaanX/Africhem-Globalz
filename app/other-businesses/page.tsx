@@ -66,7 +66,7 @@ export default function OtherBusinessesPage() {
           {partnerLogos.map(partner => (
             <li key={partner.id}>
               <div className={styles.logo} style={{ maxWidth: partner.size }}>
-                <Image src={partner.src} alt="" fill unoptimized sizes="(max-width: 479px) 42vw, 220px" />
+                <Image src={partner.src} alt="" fill sizes="(max-width: 479px) 42vw, 220px" />
               </div>
                 <span className={styles.partnerName}>{partner.name}</span>
             </li>

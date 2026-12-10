@@ -20,6 +20,7 @@ export function GlobalReachGlobe() {
   const [painted, setPainted] = useState(false);
   const [dark, setDark] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark");
   const theme = useRef(dark ? "dark" : "light");
+  const [requested, setRequested] = useState(false);
   const [active, setActive] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const reducedMotion = Boolean(useReducedMotion());
@@ -51,6 +52,7 @@ export function GlobalReachGlobe() {
     const update = () => setActive(visible && !document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible) setRequested(true);
       update();
     }, { rootMargin: "260px" });
     observer.observe(element);
@@ -71,7 +73,7 @@ export function GlobalReachGlobe() {
       <div ref={stage} className="reach-globe-stage globe-stage" data-painted={painted}>
         <div className="globe-atmosphere" aria-hidden="true" />
         <div className="globe-preview" aria-hidden="true" />
-        <GlobeBoundary><GlobeScene dark={dark} active={active} reducedMotion={reducedMotion} onSelectionChange={setSelected} /></GlobeBoundary>
+        {requested && <GlobeBoundary><GlobeScene dark={dark} active={active} reducedMotion={reducedMotion} onSelectionChange={setSelected} /></GlobeBoundary>}
       </div>
     </div>
   </section>;
