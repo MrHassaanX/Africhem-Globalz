@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { siteImage } from "@/lib/site-images";
+import { siteImage, siteImagePosition } from "@/lib/site-images";
 import { BuyerJourney } from "@/components/BuyerJourney";
 import "./personal-how.css";
 export const metadata: Metadata = { title: "How It Works", description: "From product enquiry to sourcing discussion and delivery planning in four clear steps.", alternates: { canonical: "/how-it-works" } };
@@ -20,6 +20,7 @@ export default function HowItWorksPage() {
           width={1920}
           height={1080}
           sizes="(max-width: 760px) 100vw, (max-width: 1260px) 44vw, 540px"
+          style={{ objectPosition: siteImagePosition("how-it-works-hero") }}
         />
       </header>
       <BuyerJourney />

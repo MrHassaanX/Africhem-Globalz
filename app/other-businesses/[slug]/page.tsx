@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuoteLink } from "@/components/QuoteLink";
 import { getBusiness } from "@/lib/businesses";
+import { siteImagePosition } from "@/lib/site-images";
 import styles from "../businesses.module.css";
 import detailStyles from "./detail.module.css";
 
@@ -41,10 +42,11 @@ export default async function BusinessPage({ params }: { params: Promise<{ slug:
               height={1080}
               sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px"
               fetchPriority="high"
+              style={{ objectPosition: siteImagePosition(`business-${data.slug}`) }}
             />
           </figure>
         ) : <div className={styles.detailArt}>
-          <Image src={data.image} alt="" fill sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px" />
+          <Image src={data.image} alt="" fill sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px" style={{ objectPosition: siteImagePosition(`business-${data.slug}`) }} />
         </div>}
       </header>
     </article>

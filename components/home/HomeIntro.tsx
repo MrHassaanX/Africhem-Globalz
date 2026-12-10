@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { siteImage } from "@/lib/site-images";
+import { siteImage, siteImagePosition } from "@/lib/site-images";
 import Link from "next/link";
 import { QuoteLink } from "@/components/QuoteLink";
 
@@ -17,7 +17,7 @@ export function HomeIntro() {
           </div>
         </div>
         <div className="home-material-stage" aria-hidden="true">
-          <Image src={siteImage("home-hero", "/stock/industrial-tanks-sunset.webp")} alt="" fill preload sizes="(max-width: 899px) 100vw, 50vw" className="home-material-image" />
+          <Image src={siteImage("home-hero", "/stock/industrial-tanks-sunset.webp")} alt="" fill preload sizes="(max-width: 899px) 100vw, 50vw" className="home-material-image" style={{ objectPosition: siteImagePosition("home-hero") }} />
         </div>
       </div>
     </section>

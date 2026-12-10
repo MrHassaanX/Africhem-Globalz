@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const editsFile = join(root, "app/products/review-edits.json");
 const imageSlotsFile = join(root, "lib/site-image-slots.json");
 const imageEditsFile = join(root, "lib/site-image-edits.json");
+const imagePositionsFile = join(root, "lib/site-image-positions.json");
 const publicDir = join(root, "public");
 const uploadDir = join(publicDir, "review-images");
 const panelFile = join(root, "tools/review-panel/index.html");
@@ -29,6 +30,11 @@ const declaration = catalogue.statements.filter(ts.isVariableStatement).flatMap(
 const categories = ts.isAsExpression(declaration?.initializer) ? declaration.initializer.expression : declaration?.initializer;
 if (!categories || !ts.isArrayLiteralExpression(categories)) throw new Error("Could not read product catalogue.");
 const productPages = new Map();
+const solventDetailPages = new Map([
+  ["Acetone", "/products/solvents/acetone"], ["IPA", "/products/solvents/ipa"],
+  ["Methanol", "/products/solvents/methanol"], ["Ethyl Acetate", "/products/solvents/ethyl-acetate"],
+  ["White Spirit", "/products/solvents/white-spirit"], ["Thinners", "/products/solvents/thinner"],
+]);
 for (const category of categories.elements) {
   if (!ts.isObjectLiteralExpression(category)) throw new Error("Invalid product catalogue category.");
   const property = key => category.properties.find(item => ts.isPropertyAssignment(item) && item.name.getText(catalogue) === key)?.initializer;
@@ -44,6 +50,8 @@ const imageSlots = JSON.parse(await readFile(imageSlotsFile, "utf8"));
 const validImage = path => typeof path === "string" && /^\/(materials|stock|operations|review-images)\/[a-zA-Z0-9._-]+\.(webp|png|jpe?g)$/.test(path);
 const validDisplayName = value => typeof value === "string" && value.trim().length > 0 && value.length <= 120;
 const validDescription = value => typeof value === "string" && value.trim().length >= 8 && value.length <= 300;
+const validPosition = value => typeof value === "string" && /^(?:100|[1-9]?\d)% (?:100|[1-9]?\d)%$/.test(value);
+const defaultPosition = key => key === "home-hero" ? "51% 56%" : "50% 50%";
 const uniqueDisplayNames = current => new Set(names.map(name => (current[name]?.displayName ?? name).trim().toLocaleLowerCase())).size === names.length;
 async function imageExists(path) { await readFile(join(publicDir, path)); }
 
@@ -67,8 +75,8 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'" });
       return res.end(html);
     }
-    if (req.method === "GET" && url.pathname === "/api/products") { const current = await edits(); return send(res, 200, { products: names.map(name => ({ name, ...defaults[name], ...current[name], displayName: current[name]?.displayName ?? name, defaultImage: defaults[name].image, page: productPages.get(name) })) }); }
-    if (req.method === "GET" && url.pathname === "/api/images") { const current = JSON.parse(await readFile(imageEditsFile, "utf8")); return send(res, 200, { images: imageSlots.map(slot => ({ ...slot, defaultImage: slot.image, image: current[slot.key] ?? slot.image })) }); }
+    if (req.method === "GET" && url.pathname === "/api/products") { const current = await edits(); return send(res, 200, { products: names.map(name => ({ name, ...defaults[name], ...current[name], displayName: current[name]?.displayName ?? name, position: current[name]?.position ?? "50% 50%", defaultImage: defaults[name].image, page: productPages.get(name), imageVisible: !/^\/products\/(solvents|thinners-and-white-spirit)#/.test(productPages.get(name)) || solventDetailPages.has(name), imagePage: solventDetailPages.get(name) ?? null })) }); }
+    if (req.method === "GET" && url.pathname === "/api/images") { const current = JSON.parse(await readFile(imageEditsFile, "utf8")); const positions = JSON.parse(await readFile(imagePositionsFile, "utf8")); return send(res, 200, { images: imageSlots.map(slot => ({ ...slot, defaultImage: slot.image, image: current[slot.key] ?? slot.image, position: positions[slot.key] ?? defaultPosition(slot.key), defaultPosition: defaultPosition(slot.key) })) }); }
     if (req.method === "GET" && url.pathname.startsWith("/image/")) {
       const path = url.pathname.slice(6);
       if (!validImage(path)) return send(res, 404, { error: "Image not found." });
@@ -81,22 +89,25 @@ const server = createServer(async (req, res) => {
         const data = JSON.parse((await body(req, 200_000)).toString());
         if (!Array.isArray(data.images) || !Array.isArray(data.products)) return send(res, 400, { error: "Supply image and product lists." });
         const nextImages = JSON.parse(await readFile(imageEditsFile, "utf8"));
+        const nextPositions = JSON.parse(await readFile(imagePositionsFile, "utf8"));
         const nextProducts = await edits();
         const imageKeys = new Set(), productKeys = new Set();
         for (const item of data.images) {
-          if (!item || !imageSlots.some(slot => slot.key === item.key) || imageKeys.has(item.key) || !validImage(item.image)) return send(res, 400, { error: "Invalid or duplicate image placement." });
+          if (!item || !imageSlots.some(slot => slot.key === item.key) || imageKeys.has(item.key) || !validImage(item.image) || !validPosition(item.position)) return send(res, 400, { error: "Invalid or duplicate image placement." });
           imageKeys.add(item.key);
           await imageExists(item.image);
           nextImages[item.key] = item.image;
+          nextPositions[item.key] = item.position;
         }
         for (const item of data.products) {
-          if (!item || !names.includes(item.name) || productKeys.has(item.name) || !validDisplayName(item.displayName) || !validDescription(item.description) || !validImage(item.image)) return send(res, 400, { error: "Invalid or duplicate product." });
+          if (!item || !names.includes(item.name) || productKeys.has(item.name) || !validDisplayName(item.displayName) || !validDescription(item.description) || !validImage(item.image) || !validPosition(item.position)) return send(res, 400, { error: "Invalid or duplicate product." });
           productKeys.add(item.name);
           await imageExists(item.image);
-          nextProducts[item.name] = { displayName: item.displayName.trim(), description: item.description.trim(), image: item.image };
+          nextProducts[item.name] = { displayName: item.displayName.trim(), description: item.description.trim(), image: item.image, position: item.position };
         }
         if (!uniqueDisplayNames(nextProducts)) return send(res, 400, { error: "Product display names must be unique." });
         await writeFile(imageEditsFile, JSON.stringify(nextImages, null, 2) + "\n");
+        await writeFile(imagePositionsFile, JSON.stringify(nextPositions, null, 2) + "\n");
         await writeFile(editsFile, JSON.stringify(nextProducts, null, 2) + "\n");
         return send(res, 200, { saved: true });
       }
@@ -107,13 +118,13 @@ const server = createServer(async (req, res) => {
         if (data.restoreImage === true) {
           const description = current[data.name]?.description ?? defaults[data.name].description;
           const displayName = current[data.name]?.displayName ?? data.name;
-          current[data.name] = { displayName, description, image: defaults[data.name].image };
+          current[data.name] = { displayName, description, image: defaults[data.name].image, position: "50% 50%" };
           await writeFile(editsFile, JSON.stringify(current, null, 2) + "\n");
           return send(res, 200, { saved: true, image: defaults[data.name].image, description, displayName });
         }
-        if (!validDisplayName(data.displayName) || !validDescription(data.description) || !validImage(data.image)) return send(res, 400, { error: "Enter a valid display name, description and image." });
+        if (!validDisplayName(data.displayName) || !validDescription(data.description) || !validImage(data.image) || !validPosition(data.position)) return send(res, 400, { error: "Enter a valid display name, description, image and position." });
         await imageExists(data.image);
-        current[data.name] = { displayName: data.displayName.trim(), description: data.description.trim(), image: data.image };
+        current[data.name] = { displayName: data.displayName.trim(), description: data.description.trim(), image: data.image, position: data.position };
         if (!uniqueDisplayNames(current)) return send(res, 400, { error: "Product display names must be unique." });
         await writeFile(editsFile, JSON.stringify(current, null, 2) + "\n");
         return send(res, 200, { saved: true });
@@ -123,15 +134,20 @@ const server = createServer(async (req, res) => {
         const slot = imageSlots.find(slot => slot.key === data.key);
         if (!slot) return send(res, 400, { error: "Select a listed image placement." });
         const current = JSON.parse(await readFile(imageEditsFile, "utf8"));
+        const positions = JSON.parse(await readFile(imagePositionsFile, "utf8"));
         if (data.restoreImage === true) {
           delete current[data.key];
+          delete positions[data.key];
           await writeFile(imageEditsFile, JSON.stringify(current, null, 2) + "\n");
+          await writeFile(imagePositionsFile, JSON.stringify(positions, null, 2) + "\n");
           return send(res, 200, { saved: true, image: slot.image });
         }
-        if (!validImage(data.image)) return send(res, 400, { error: "Select a valid image." });
+        if (!validImage(data.image) || !validPosition(data.position)) return send(res, 400, { error: "Select a valid image and position." });
         await readFile(join(publicDir, data.image));
         current[data.key] = data.image;
+        positions[data.key] = data.position;
         await writeFile(imageEditsFile, JSON.stringify(current, null, 2) + "\n");
+        await writeFile(imagePositionsFile, JSON.stringify(positions, null, 2) + "\n");
         return send(res, 200, { saved: true });
       }
       const type = req.headers["content-type"];

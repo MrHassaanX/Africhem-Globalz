@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { QuoteLink } from "@/components/QuoteLink";
 import { otherBusinesses } from "@/lib/businesses";
+import { siteImagePosition } from "@/lib/site-images";
 import { partnerLogos } from "@/lib/partners";
 import styles from "./businesses.module.css";
 
@@ -37,7 +38,7 @@ export default function OtherBusinessesPage() {
           {otherBusinesses.map(business => (
             <article className={`business-card ${styles.card}`} id={business.slug} key={business.slug}>
               <div className={`business-card-art ${styles.cardArt}`}>
-                <Image src={business.image} alt="" fill sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px" />
+                <Image src={business.image} alt="" fill sizes="(max-width: 767px) 91vw, (max-width: 1600px) 46vw, 730px" style={{ objectPosition: siteImagePosition(`business-${business.slug}`) }} />
               </div>
               <div className={styles.cardBody}>
                 <h2>{business.name}</h2>
@@ -65,7 +66,7 @@ export default function OtherBusinessesPage() {
           {partnerLogos.map(partner => (
             <li key={partner.id}>
               <div className={styles.logo} style={{ maxWidth: partner.size }}>
-                <Image src={partner.src} alt="" fill unoptimized sizes="(max-width: 479px) 42vw, 220px" />
+                <Image src={partner.src} alt="" fill sizes="(max-width: 479px) 42vw, 220px" />
               </div>
                 <span className={styles.partnerName}>{partner.name}</span>
             </li>

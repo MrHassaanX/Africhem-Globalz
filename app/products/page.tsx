@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ProductFAQ } from "@/components/products/ProductFAQ";
 import { QuoteLink } from "@/components/QuoteLink";
 import { buyerSteps } from "@/lib/verified-content";
+import { siteImagePosition } from "@/lib/site-images";
 import { productCategories } from "./catalogue";
 import "./personal-products.css";
 
@@ -44,6 +45,7 @@ export default function ProductsPage() {
                     alt=""
                     fill
                     sizes="(max-width: 599px) 92vw, (max-width: 999px) 46vw, (max-width: 1440px) 30vw, 440px"
+                    style={{ objectPosition: siteImagePosition(`category-${category.slug}`) }}
                   />
                 </div>
                 <div className="product-category-copy">
