@@ -31,12 +31,6 @@ const partnerDefaults = [
     "size": 146
   },
   {
-    "id": "al-madina",
-    "name": "Al Madina Dual Uni FZ LLC",
-    "src": "/partners/al-madina.png",
-    "size": 220
-  },
-  {
     "id": "hasco-paints",
     "name": "Hasco Paints",
     "src": "/partners/hasco-paints.png",

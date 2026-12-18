@@ -64,9 +64,12 @@
 }
 
 .logoList {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
+  --partner-columns: 5;
+  --partner-gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px var(--partner-gap);
   margin: 0;
   padding: clamp(8px, 1.5vw, 20px);
   list-style: none;
@@ -74,6 +77,8 @@
 }
 
 .logoList li {
+  flex: 0 0 calc((100% + var(--partner-gap)) / var(--partner-columns) - var(--partner-gap));
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -100,7 +105,7 @@
 }
 
 @media (min-width: 480px) and (max-width: 999px) {
-  .page .logoList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .logoList { --partner-columns: 3; }
 }
 
 .network {
@@ -164,12 +169,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .logoList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-
   .detailArt {
     aspect-ratio: 1.8;
+  }
+}
+
+@media (max-width: 479px) {
+  .logoList {
+    --partner-columns: 2;
+    --partner-gap: 18px;
   }
 }
